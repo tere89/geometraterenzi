@@ -391,7 +391,7 @@ let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPr
 renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.85;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,1,0.05,200);
 function themeBg(){scene.background=new THREE.Color(getComputedStyle(document.body).backgroundColor);}
@@ -555,7 +555,7 @@ const F={
 };
 // ---- realismo: luce ambiente con riflessi, texture di legno, tessuti e pietra
 try{if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;pm.dispose();
-  scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=0.8;});sun.intensity=0.85;scene.add(new THREE.AmbientLight(0xfff8ee,0.1));}}catch(e){}
+  scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=0.75;});sun.intensity=0.55;scene.add(new THREE.AmbientLight(0xfff8ee,0.1));}}catch(e){}
 function grayTex(size,draw,rep){const t=canvasTex(size,size,draw);t.repeat.set(rep||1,rep||1);return t;}
 function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
 const grainT=grayTex(512,(g,w,h)=>{g.fillStyle='#ececec';g.fillRect(0,0,w,h);
@@ -580,7 +580,7 @@ F.ceramic.roughness=0.08;F.ceramic.metalness=0.0;F.inox.roughness=0.18;F.mirror.
 mat.glass.opacity=0.22;
 // luci calde delle lampade
 // luci a soffitto (senza ombre) per schiarire gli ambienti
-[[7.6,12.2,2.6,0.3,7],[5.9,6.9,2.6,0.4,4.5],[8.7,7.6,2.55,0.3,6],[5.9,9.1,2.5,0.2,3.5]].forEach(([x,y,h,i,d])=>{const l=new THREE.PointLight(0xfff3e0,i,d,1.6);l.position.set(X(x),h,Z(y));scene.add(l);});
+[[7.6,12.2,2.6,0.22,7],[5.9,6.9,2.6,0.32,4.5],[8.7,7.6,2.55,0.22,6],[5.9,9.1,2.5,0.15,3.5]].forEach(([x,y,h,i,d])=>{const l=new THREE.PointLight(0xfff3e0,i,d,1.6);l.position.set(X(x),h,Z(y));scene.add(l);});
 [[5.4,12.6,1.35],[6.0,12.6,1.35],[6.75,13.95,1.5],[7.2,8.05,0.8],[7.2,5.92,0.8]].forEach(([x,y,h])=>{const l=new THREE.PointLight(0xffd9a0,0.25,3,2);l.position.set(X(x),h,Z(y));furn.add(l);});
 
 function mirror(cx,cy,h,w,ht,rotY,frameM){ // specchio vero (riflette la stanza) con cornice
