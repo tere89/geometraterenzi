@@ -391,7 +391,7 @@ let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPr
 renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.9;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,1,0.05,200);
 function themeBg(){scene.background=new THREE.Color(getComputedStyle(document.body).backgroundColor);}
@@ -489,8 +489,8 @@ function buildArch(cut){
     piece(horiz,w,a,A2,0,H,cut,mat.wall);
   });
   // porta scorrevole a scomparsa (anta come nel DXF, parzialmente aperta)
-  // porte interne: rovere medio, coprifili e imbotti in tinta, maniglia a leva cromata, ante aperte a 90°
-  const DM=window.__DM||(window.__DM={leaf:M(0xa98257,{roughness:.5}),entry:M(0x4a4e52,{roughness:.45}),groove:M(0x2e3134,{roughness:.6}),
+  // porte interne: laccate bianche, coprifili e imbotti in tinta, maniglia a leva cromata, ante aperte a 90°
+  const DM=window.__DM||(window.__DM={leaf:M(0xf6f5f2,{roughness:.22}),entry:M(0x4a4e52,{roughness:.45}),groove:M(0x2e3134,{roughness:.6}),
     handle:M(0xd7dadc,{roughness:.12,metalness:.9}),pull:M(0x222426,{roughness:.4})});
   const dh=Math.min(DTOP,cut);
   if(cut>0.05){
@@ -555,7 +555,7 @@ const F={
 };
 // ---- realismo: luce ambiente con riflessi, texture di legno, tessuti e pietra
 try{if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;pm.dispose();
-  scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=0.6;});sun.intensity=0.95;}}catch(e){}
+  scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=0.8;});sun.intensity=0.85;scene.add(new THREE.AmbientLight(0xfff8ee,0.1));}}catch(e){}
 function grayTex(size,draw,rep){const t=canvasTex(size,size,draw);t.repeat.set(rep||1,rep||1);return t;}
 function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
 const grainT=grayTex(512,(g,w,h)=>{g.fillStyle='#ececec';g.fillRect(0,0,w,h);
@@ -573,12 +573,14 @@ function woodV(m,rx,ry){m.map=grainV.clone();m.map.needsUpdate=true;m.map.repeat
 function woodify(m,rep){m.map=grainT.clone();m.map.needsUpdate=true;m.map.repeat.set(rep||1.5,rep||1.5);m.roughness=0.55;m.needsUpdate=true;return m;}
 function fabricify(m){m.map=fabricT;m.bumpMap=fabricT;m.bumpScale=0.004;m.roughness=1;m.needsUpdate=true;return m;}
 function woodM(c){return woodify(M(c));}
-[F.oak,F.oakDark,F.walnut,mat.woodMid,mat.woodDark].forEach(m=>woodify(m));woodV(mat.wardrobe,6,1);if(window.__DM)woodV(window.__DM.leaf,1,0.6);
+[F.oak,F.oakDark,F.walnut,mat.woodMid,mat.woodDark].forEach(m=>woodify(m));woodV(mat.wardrobe,6,1);
 [F.velvet,F.velvetL,F.mustard,F.terra,F.linen,F.duvet,F.plaid,F.head].forEach(fabricify);
 F.quartz.map=stoneT;F.quartz.roughness=0.15;F.quartz.needsUpdate=true;
 F.ceramic.roughness=0.08;F.ceramic.metalness=0.0;F.inox.roughness=0.18;F.mirror.roughness=0.02;F.lacq.roughness=0.25;F.lacqW.roughness=0.25;
 mat.glass.opacity=0.22;
 // luci calde delle lampade
+// luci a soffitto (senza ombre) per schiarire gli ambienti
+[[7.6,12.2,2.6,0.3,7],[5.9,6.9,2.6,0.4,4.5],[8.7,7.6,2.55,0.3,6],[5.9,9.1,2.5,0.2,3.5]].forEach(([x,y,h,i,d])=>{const l=new THREE.PointLight(0xfff3e0,i,d,1.6);l.position.set(X(x),h,Z(y));scene.add(l);});
 [[5.4,12.6,1.35],[6.0,12.6,1.35],[6.75,13.95,1.5],[7.2,8.05,0.8],[7.2,5.92,0.8]].forEach(([x,y,h])=>{const l=new THREE.PointLight(0xffd9a0,0.25,3,2);l.position.set(X(x),h,Z(y));furn.add(l);});
 
 function mirror(cx,cy,h,w,ht,rotY,frameM){ // specchio vero (riflette la stanza) con cornice
@@ -678,6 +680,11 @@ rbox(7.15,7.5,10.2,10.4,0.58,0.92,F.book[2],0.01);cyl(9.0,10.28,0.07,0.58,0.82,F
 for(let i=0;i<7;i++)rbox(8.95-i*0.05,8.99-i*0.05,10.15,10.38,0.58,0.8+((i*37)%9)/100,F.book[i%4],0.003);
 // mensole a parete sopra il mobile TV non necessarie: quadro sopra il divano
 rbox(7.6,8.6,14.405,14.424,1.25,1.85,M(0xd9cfbf),0.004);rbox(7.66,8.54,14.4,14.405,1.31,1.79,F.velvetL,0.002);
+// parete TV: due mensole sospese a sinistra e una stampa incorniciata a destra
+rbox(7.05,7.5,10.077,10.297,1.3,1.335,F.oak,0.004);rbox(7.05,7.5,10.077,10.297,1.68,1.715,F.oak,0.004);
+for(let i=0;i<5;i++)rbox(7.1+i*0.045,7.14+i*0.045,10.11,10.27,1.335,1.335+0.2+((i*29)%7)/100,[F.linen,F.plaid,F.head,F.linen,F.velvetL][i],0.003);
+cyl(7.38,10.18,0.05,1.335,1.52,F.ceramic,furn,20,0.035);cyl(7.2,10.18,0.07,1.715,1.8,F.pot,furn,20,0.06);sph(7.2,10.18,1.86,0.08,F.leaf);
+rbox(8.95,9.45,10.077,10.105,1.15,1.8,F.blk,0.004);rbox(8.98,9.42,10.105,10.11,1.18,1.77,F.linen,0.002);rbox(9.05,9.35,10.11,10.112,1.3,1.62,F.velvet,0.002);
 plant(9.6,13.95,1.1);plant(6.6,10.45,0.8);
 cyl(6.75,13.95,0.012,0.02,1.55,F.brass,furn,8);cyl(6.75,13.95,0.14,0,0.025,F.blk,furn,24);cyl(6.75,13.95,0.2,1.45,1.72,F.linen,furn,28,0.14);
 curtain(4.95,5.25,14.424);curtain(5.93,6.23,14.424);curtain(8.36,8.66,14.424);curtain(9.34,9.64,14.424);
