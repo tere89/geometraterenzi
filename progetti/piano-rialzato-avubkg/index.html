@@ -629,14 +629,14 @@ box(4.296,4.322,11.39,11.965,0.7,0.78,F.inox,furn);
 box(4.33,4.345,11.45,11.905,0.63,0.645,F.inox,furn);[11.46,11.895].forEach(y=>box(4.318,4.33,y-.006,y+.006,0.63,0.645,F.inox,furn));
 [11.5,11.6].forEach(y=>cyl(4.326,y,0.014,0.73,0.75,F.blk,furn,12).rotation.z=Math.PI/2);
 // pensili in rovere
-rbox(3.696,4.04,kY1,kY2,1.52,2.2,F.oak,0.006);
+rbox(3.696,4.04,kY1,kY2,1.52,2.2,F.lacq,0.006);
 for(let y=kY1+0.6;y<kY2;y+=0.6)box(4.04,4.045,y-.003,y+.003,1.53,2.19,mat.gap,furn);
 box(3.75,4.03,11.43,11.93,1.45,1.52,F.inox,furn);cyl(4.02,11.68,0.06,1.44,1.45,F.lampOn,furn,16);   // cappa
 // frigorifero combinato inox con congelatore sotto + pensile sopra
 rbox(3.696,4.33,13.83,14.42,0.02,2.0,F.lacq,0.006);
 box(4.33,4.334,13.84,14.41,0.84,0.85,mat.gap,furn);
 [[0.95,1.75],[0.5,0.78]].forEach(([a,b])=>{box(4.355,4.37,13.875,13.895,a,b,F.blk,furn);[a+.02,b-.02].forEach(h=>box(4.33,4.355,13.878,13.892,h-.01,h+.01,F.blk,furn));});
-rbox(3.696,4.33,13.83,14.42,2.02,2.2,F.oak,0.006);
+rbox(3.696,4.33,13.83,14.42,2.02,2.2,F.lacq,0.006);
 [[3.9,11.0],[3.82,10.6]].forEach(([x,y],i)=>{rbox(x-.06,x+.06,y-.06,y+.06,0.9,i?1.05:1.18,F.pot,0.03);});
 
 
@@ -740,18 +740,18 @@ rbox(6.986,7.07,6.08,7.88,0.12,1.2,M(0x5c6b74,{roughness:.95}),0.05);           
 const q1=rbox(7.1,7.48,6.25,6.93,0.52,0.7,F.duvet,0.08);q1.rotation.z=0.35;
 const q2=rbox(7.1,7.48,7.03,7.71,0.52,0.7,F.duvet,0.08);q2.rotation.z=0.35;
 const q3=rbox(7.45,7.6,6.65,7.3,0.56,0.8,F.terra,0.06);q3.rotation.z=0.3;
-[[7.822,8.269],[5.696,6.142]].forEach(([a,b])=>{rbox(7.018,7.411,a,b,0.14,0.5,F.walnut,0.015);
-  [[7.37,a+.04],[7.37,b-.04]].forEach(([x,y])=>cyl(x,y,0.012,0,0.14,F.brass,furn,8));box(7.411,7.414,a+.04,b-.04,0.32,0.322,mat.gap,furn);
+[[7.822,8.269],[5.696,6.142]].forEach(([a,b])=>{const nsM=mat.wardrobe.clone();nsM.map=mat.wardrobe.map.clone();nsM.map.needsUpdate=true;nsM.map.repeat.set(1,1);rbox(7.018,7.411,a,b,0.14,0.5,nsM,0.015);
+  [[7.37,a+.04],[7.37,b-.04]].forEach(([x,y])=>cyl(x,y,0.012,0,0.14,mat.steel,furn,8));box(7.411,7.414,a+.04,b-.04,0.32,0.322,mat.gap,furn);
   const m=(a+b)/2;cyl(7.2,m,0.07,0.5,0.52,F.brass,furn,16);cyl(7.2,m,0.01,0.52,0.72,F.brass,furn,6);cyl(7.2,m,0.12,0.68,0.84,F.lampOn,furn,20,0.08);});
 // armadio angolare a L con anta diagonale
 (function(){const pts=[[8.251,9.777],[10.392,9.777],[10.392,6.132],[9.792,6.132],[9.792,8.577],[9.192,9.177],[8.251,9.177]];
   const s=new THREE.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(X(x),Z(y)):s.moveTo(X(x),Z(y)));
   const g=new THREE.ExtrudeGeometry(s,{depth:2.45,bevelEnabled:false});g.rotateX(Math.PI/2);
-  const o=new THREE.Mesh(g,concreteMat());o.position.y=2.45;o.castShadow=o.receiveShadow=true;furn.add(o);
+  const o=new THREE.Mesh(g,(()=>{const m=mat.wardrobe.clone();m.map=mat.wardrobe.map.clone();m.map.needsUpdate=true;m.map.repeat.set(1,0.5);return m;})());o.position.y=2.45;o.castShadow=o.receiveShadow=true;furn.add(o);
   for(let x=8.251+0.47;x<9.19;x+=0.47)box(x-.003,x+.003,9.171,9.177,0.03,2.42,mat.gap,furn);
   for(let y=6.132+0.49;y<8.57;y+=0.49)box(9.786,9.792,y-.003,y+.003,0.03,2.42,mat.gap,furn);
-  [[8.70,9.17],[9.18,9.17]].forEach(([x,y])=>box(x-.008,x+.008,y-.02,y,0.95,1.55,F.blk,furn));
-  [6.9,7.85].forEach(y=>box(9.772,9.792,y-.008,y+.008,0.95,1.55,F.blk,furn));
+  [[8.70,9.17],[9.18,9.17]].forEach(([x,y])=>box(x-.008,x+.008,y-.016,y,0.9,1.5,mat.steel,furn));
+  [6.9,7.85].forEach(y=>box(9.776,9.792,y-.008,y+.008,0.9,1.5,mat.steel,furn));
   box(9.792-.003,9.792+.003,6.132,6.132+.006,0,0,mat.gap,furn);})();
 rbox(7.6,9.5,5.75,8.25,0,0.014,new THREE.MeshStandardMaterial({map:rugT,roughness:1}),0.005).castShadow=false;
 plant(9.45,5.85,0.85);
