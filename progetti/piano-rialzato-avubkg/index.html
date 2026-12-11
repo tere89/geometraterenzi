@@ -545,7 +545,7 @@ function rbox(x1,x2,y1,y2,h0,h1,m,r,parent){
 function sph(x,y,h,r,m,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.position.set(X(x),h,Z(y));o.scale.set(sx||1,sy||1,sz||1);o.castShadow=o.receiveShadow=true;furn.add(o);return o;}
 const F={
   oak:M(0xc9a272,{roughness:.55}),oakDark:M(0x8a6040,{roughness:.6}),walnut:M(0x6b4a33,{roughness:.5}),
-  lacq:M(0x35514a,{roughness:.3}),lacqW:M(0xbfc4bd,{roughness:.35}),quartz:M(0xe9e6df,{roughness:.2}),
+  lacq:M(0x3c3e41,{roughness:.6}),lacqW:M(0xbfc4bd,{roughness:.35}),quartz:M(0xe9e6df,{roughness:.2}),
   inox:M(0xc4c8cb,{roughness:.25,metalness:.75}),brass:M(0xc9a45c,{roughness:.3,metalness:.8}),blk:M(0x2a2c2e,{roughness:.45}),
   velvet:M(0x5f7d74,{roughness:.95}),velvetL:M(0x6f8d84,{roughness:.95}),mustard:M(0xd2a23c,{roughness:.95}),terra:M(0xc0704a,{roughness:.95}),linen:M(0xeeeae2,{roughness:.95}),
   duvet:M(0xf1efe9,{roughness:.95}),plaid:M(0x7f93a8,{roughness:.95}),head:M(0xb7a58d,{roughness:.95}),
@@ -587,6 +587,13 @@ function mirror(cx,cy,h,w,ht,rotY,frameM){ // specchio vero (riflette la stanza)
   const g=new THREE.Group();g.position.set(X(cx),h,Z(cy));g.rotation.y=rotY;m.position.z=0.012;g.add(m);
   const fr=frameM||F.blk,t=0.025;[[0,ht/2+t/2,w+2*t,t],[0,-ht/2-t/2,w+2*t,t],[w/2+t/2,0,t,ht],[-w/2-t/2,0,t,ht]].forEach(([x,y,a,b])=>{const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,0.02),fr);o.position.set(x,y,0.01);g.add(o);});
   furn.add(g);return g;}
+function concreteMat(){ // finitura effetto cemento grigio (laminato/laccato)
+  const t=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#a19f9a';g.fillRect(0,0,w,h);
+    for(let k=0;k<60;k++){const x=Math.random()*w,y=Math.random()*h,r=20+Math.random()*50,gr=g.createRadialGradient(x,y,0,x,y,r),d=Math.random()<.5;
+      gr.addColorStop(0,d?'rgba(80,78,74,.07)':'rgba(215,212,206,.08)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+    for(let k=0;k<14000;k++){const v=Math.random();g.fillStyle=v<.5?'rgba(60,58,55,.10)':'rgba(230,228,224,.10)';g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5);}
+    for(let k=0;k<120;k++){g.fillStyle='rgba(50,48,45,.35)';g.beginPath();g.arc(Math.random()*w,Math.random()*h,0.8+Math.random()*1.6,0,7);g.fill();}});
+  t.repeat.set(1.6,1.6);const m=new THREE.MeshStandardMaterial({color:0xffffff,map:t,bumpMap:t,bumpScale:0.002,roughness:.8});return m;}
 function plant(x,y,s){rbox(x-.16*s,x+.16*s,y-.16*s,y+.16*s,0,0.34*s,F.pot,0.06*s);cyl(x,y,0.02*s,0.34*s,0.6*s,F.oakDark,furn,8);
   [[0,0,.95,.3],[.12,.05,.8,.22],[-.1,.08,.85,.22],[.04,-.12,1.1,.2],[-.06,-.06,1.18,.17]].forEach(([dx,dy,h,r],i)=>sph(x+dx*s,y+dy*s,h*s,r*s,i%2?F.leaf2:F.leaf));}
 function curtain(x1,x2,y){ // tenda a pacchetto di lato alla finestra nord
@@ -597,18 +604,19 @@ function curtain(x1,x2,y){ // tenda a pacchetto di lato alla finestra nord
 const kY1=10.177,kY2=13.824;
 box(3.696,4.24,kY1,kY2,0,0.1,F.blk,furn);                                   // zoccolo
 for(let y=kY1;y<kY2-0.01;y+=0.6){const y2=Math.min(y+0.6,kY2);rbox(4.24,4.296,y+0.003,y2-0.003,0.1,0.86,F.lacq,0.006);
-  box(4.296,4.31,y+0.12,y2-0.12,0.78,0.795,F.brass,furn);}                  // ante con maniglia ottone
+  }                  // ante con maniglia ottone
 box(3.696,4.24,kY1,kY2,0.1,0.86,F.lacq,furn);
+box(4.25,4.30,kY1,kY2,0.785,0.855,M(0x222325,{roughness:.5}),furn);   // gola senza maniglie
 rbox(3.696,4.33,kY1,kY2,0.86,0.9,F.quartz,0.006);                            // top
 // alzatina in piastrelle diamantate verde-acqua
 const tileK=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#cfd8cf';g.fillRect(0,0,w,h);const bw=128,bh=64;
   for(let r=0;r<h/bh;r++)for(let c=-1;c<w/bw+1;c++){const x=c*bw+(r%2?bw/2:0),y=r*bh,v=Math.floor(rnd(r*31+c*7)*18);
     g.fillStyle=`rgb(${120+v},${158+v},${146+v})`;g.fillRect(x+3,y+3,bw-6,bh-6);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x+3,y+3,bw-6,10);}});
 tileK.repeat.set((kY2-kY1)/0.6,0.6/0.3);
-box(3.696,3.71,kY1,kY2,0.9,1.5,new THREE.MeshStandardMaterial({map:tileK,roughness:.25}),furn);   // alzatina
+box(3.696,3.71,kY1,kY2,0.9,1.5,F.quartz,furn);   // alzatina
 // lavello in fragranite antracite con miscelatore alto
 const sinkM=M(0x3b3e42,{roughness:.35}),sinkIn=M(0x232527,{roughness:.5});
-rbox(3.74,4.22,13.22,13.75,0.9,0.907,sinkM,0.01);rbox(3.79,4.17,13.27,13.7,0.907,0.909,sinkIn,0.02);
+rbox(3.74,4.22,13.22,13.75,0.9,0.907,sinkM,0.01);/*lavello*/rbox(3.79,4.17,13.27,13.7,0.907,0.909,sinkIn,0.02);
 cyl(4.0,13.485,0.025,0.9085,0.91,F.inox,furn,16);
 cyl(3.79,13.485,0.022,0.9,0.92,F.inox,furn,16);cyl(3.79,13.485,0.014,0.92,1.28,F.inox,furn,12);
 box(3.79,3.99,13.475,13.495,1.26,1.28,F.inox,furn);box(3.975,3.995,13.475,13.495,1.17,1.28,F.inox,furn);box(3.81,3.83,13.465,13.505,1.1,1.12,F.inox,furn);
@@ -625,12 +633,12 @@ rbox(3.696,4.04,kY1,kY2,1.52,2.2,F.oak,0.006);
 for(let y=kY1+0.6;y<kY2;y+=0.6)box(4.04,4.045,y-.003,y+.003,1.53,2.19,mat.gap,furn);
 box(3.75,4.03,11.43,11.93,1.45,1.52,F.inox,furn);cyl(4.02,11.68,0.06,1.44,1.45,F.lampOn,furn,16);   // cappa
 // frigorifero combinato inox con congelatore sotto + pensile sopra
-rbox(3.696,4.33,13.83,14.42,0.02,2.0,F.inox,0.012);
+rbox(3.696,4.33,13.83,14.42,0.02,2.0,F.lacq,0.006);
 box(4.33,4.334,13.84,14.41,0.84,0.85,mat.gap,furn);
-[[0.95,1.75],[0.5,0.78]].forEach(([a,b])=>{box(4.355,4.37,13.875,13.895,a,b,F.inox,furn);[a+.02,b-.02].forEach(h=>box(4.33,4.355,13.878,13.892,h-.01,h+.01,F.inox,furn));});
+[[0.95,1.75],[0.5,0.78]].forEach(([a,b])=>{box(4.355,4.37,13.875,13.895,a,b,F.blk,furn);[a+.02,b-.02].forEach(h=>box(4.33,4.355,13.878,13.892,h-.01,h+.01,F.blk,furn));});
 rbox(3.696,4.33,13.83,14.42,2.02,2.2,F.oak,0.006);
-[[3.9,11.0],[3.82,10.6]].forEach(([x,y],i)=>{rbox(x-.06,x+.06,y-.06,y+.06,0.9,i?1.05:1.18,i?F.terra:F.pot,0.03);});
-sph(3.95,12.4,0.96,0.07,F.mustard);sph(3.88,12.5,0.95,0.06,F.mustard);
+[[3.9,11.0],[3.82,10.6]].forEach(([x,y],i)=>{rbox(x-.06,x+.06,y-.06,y+.06,0.9,i?1.05:1.18,F.pot,0.03);});
+
 
 // --- tavolo da pranzo rotondo-ovale con sedie imbottite
 const tbl=rbox(5.0,6.4,12.2,13.0,0.72,0.76,F.oak,0.02);
@@ -739,11 +747,11 @@ const q3=rbox(7.45,7.6,6.65,7.3,0.56,0.8,F.terra,0.06);q3.rotation.z=0.3;
 (function(){const pts=[[8.251,9.777],[10.392,9.777],[10.392,6.132],[9.792,6.132],[9.792,8.577],[9.192,9.177],[8.251,9.177]];
   const s=new THREE.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(X(x),Z(y)):s.moveTo(X(x),Z(y)));
   const g=new THREE.ExtrudeGeometry(s,{depth:2.45,bevelEnabled:false});g.rotateX(Math.PI/2);
-  const o=new THREE.Mesh(g,woodV(M(0xa98257),1,0.5));o.position.y=2.45;o.castShadow=o.receiveShadow=true;furn.add(o);
+  const o=new THREE.Mesh(g,concreteMat());o.position.y=2.45;o.castShadow=o.receiveShadow=true;furn.add(o);
   for(let x=8.251+0.47;x<9.19;x+=0.47)box(x-.003,x+.003,9.171,9.177,0.03,2.42,mat.gap,furn);
   for(let y=6.132+0.49;y<8.57;y+=0.49)box(9.786,9.792,y-.003,y+.003,0.03,2.42,mat.gap,furn);
-  [[8.70,9.17],[9.18,9.17]].forEach(([x,y])=>box(x-.008,x+.008,y-.02,y,0.95,1.55,F.inox,furn));
-  [6.9,7.85].forEach(y=>box(9.772,9.792,y-.008,y+.008,0.95,1.55,F.inox,furn));
+  [[8.70,9.17],[9.18,9.17]].forEach(([x,y])=>box(x-.008,x+.008,y-.02,y,0.95,1.55,F.blk,furn));
+  [6.9,7.85].forEach(y=>box(9.772,9.792,y-.008,y+.008,0.95,1.55,F.blk,furn));
   box(9.792-.003,9.792+.003,6.132,6.132+.006,0,0,mat.gap,furn);})();
 rbox(7.6,9.5,5.75,8.25,0,0.014,new THREE.MeshStandardMaterial({map:rugT,roughness:1}),0.005).castShadow=false;
 plant(9.45,5.85,0.85);
