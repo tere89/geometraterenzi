@@ -70,6 +70,7 @@ input[type=checkbox]{accent-color:var(--accent)}
       <span class="val" id="cutv">2,80 m</span>
       <label for="furn"><input id="furn" type="checkbox" checked> Arredi</label>
       <label for="ctx"><input id="ctx" type="checkbox" checked> Contesto</label>
+      <label for="txt"><input id="txt" type="checkbox" checked> Scritte</label>
       <label for="dim"><input id="dim" type="checkbox"> Misure</label>
     </div>
   </div>
@@ -804,6 +805,7 @@ function onCut(){const v=+cutEl.value;cutV.textContent=v.toFixed(2).replace('.',
 cutEl.addEventListener('input',onCut);
 document.getElementById('furn').addEventListener('change',e=>furn.visible=e.target.checked);
 document.getElementById('ctx').addEventListener('change',e=>ctx.visible=e.target.checked);
+const txtEl=document.getElementById('txt');
 document.getElementById('dim').addEventListener('change',e=>{dims.visible=e.target.checked;if(e.target.checked){labels.visible=false;document.getElementById('vtop').click();}});
 
 function envTone(){scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m&&m.isMeshStandardMaterial&&m.userData.envSet!==1){m.envMapIntensity=(m.metalness>0.5||m.roughness<0.1)?0.8:(m.roughness<0.4?0.12:0.0);m.userData.envSet=1;}});});}
@@ -813,7 +815,7 @@ addEventListener('resize',resize);resize();st.r*=fitK();goal.r=st.r;applyCam();
 function loop(){requestAnimationFrame(loop);
   if(animating){const f=reduce?1:0.09;st.theta+=(goal.theta-st.theta)*f;st.phi+=(goal.phi-st.phi)*f;st.r+=(goal.r-st.r)*f;target.lerp(goal.t,f);
     if(Math.abs(goal.r-st.r)<0.01&&Math.abs(goal.theta-st.theta)<0.001&&target.distanceTo(goal.t)<0.005)animating=false;applyCam();}
-  labels.visible=ctxLabels.visible=st.r>9*fitK()&&!dims.visible;
+  labels.visible=ctxLabels.visible=txtEl.checked&&st.r>9*fitK()&&!dims.visible;
   renderer.render(scene,camera);}
 loop();
 })();
