@@ -62,6 +62,7 @@ input[type=checkbox]{accent-color:var(--accent)}
       <button id="v3d" aria-pressed="true">Vista 3D</button>
       <button id="vtop" aria-pressed="false">Pianta</button>
       <button id="vliv" aria-pressed="false">Soggiorno</button>
+      <button id="vcuc" aria-pressed="false">Cucina</button>
       <button id="varm" aria-pressed="false">Armadio</button>
       <button id="vbed" aria-pressed="false">Camera</button>
     </div>
@@ -412,7 +413,12 @@ const woodBase=canvasTex(512,512,(g,w,h)=>{
   const cols=['#d9bf98','#d2b78f','#dcc49f','#cfb38b','#d6bc94'];
   const pw=64;for(let i=0;i<w/pw;i++){let y=-(i*97%256);while(y<h){const L=200+((i*53+y)%140);g.fillStyle=cols[(i+Math.abs(y))%cols.length];g.fillRect(i*pw,y,pw,L);g.strokeStyle='rgba(90,60,30,.25)';g.strokeRect(i*pw+.5,y+.5,pw-1,L-1);
     for(let k=0;k<6;k++){g.strokeStyle='rgba(120,85,45,.10)';g.beginPath();const xx=i*pw+6+k*9;g.moveTo(xx,y);g.lineTo(xx+3,y+L);g.stroke();}y+=L;}}});
-const tileBase=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#6f7a7e';g.fillRect(0,0,w,h);g.strokeStyle='#59636a';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke();}});
+const tileBase=canvasTex(512,512,(g,w,h)=>{ // gres effetto pietra 60x120, grigio caldo, posa sfalsata
+  g.fillStyle='#a39d94';g.fillRect(0,0,w,h);
+  for(let k=0;k<9000;k++){const x=Math.random()*w,y=Math.random()*h,v=Math.random();g.fillStyle=v<.5?'rgba(255,255,255,.07)':'rgba(70,62,52,.08)';g.fillRect(x,y,2,2);}
+  for(let k=0;k<7;k++){g.strokeStyle='rgba(235,230,222,.22)';g.lineWidth=1+Math.random()*2;g.beginPath();let x=Math.random()*w,y=0;g.moveTo(x,y);while(y<h){x+=(Math.random()-.5)*50;y+=30+Math.random()*40;g.lineTo(x,y);}g.stroke();}
+  g.strokeStyle='#7b756c';g.lineWidth=3;[0,256].forEach(x=>{g.beginPath();g.moveTo(x+1,0);g.lineTo(x+1,h);g.stroke();});
+  g.beginPath();g.moveTo(0,1);g.lineTo(256,1);g.stroke();g.beginPath();g.moveTo(256,257);g.lineTo(512,257);g.stroke();});
 const greyTile=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#cfccc6';g.fillRect(0,0,w,h);g.strokeStyle='#aaa59c';g.lineWidth=3;for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,h);g.stroke();g.beginPath();g.moveTo(0,i*128);g.lineTo(w,i*128);g.stroke();}});
 const rugTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8a97a3';g.fillRect(0,0,w,h);g.strokeStyle='#c9d0d6';g.lineWidth=10;g.strokeRect(18,18,w-36,h-36);g.lineWidth=3;g.strokeRect(40,40,w-80,h-80);});
 function texFor(base,wm,dm,size){const t=base.clone();t.needsUpdate=true;t.repeat.set(wm/size,dm/size);return t;}
@@ -510,7 +516,7 @@ function buildArch(cut){
       wallGroup.add(g);};
     leaf(6.636,8.324,0.74,270,DM.leaf);
     leaf(6.986,9.324,0.79,0,DM.leaf);
-    leaf(4.986,9.707,0.89,0,DM.entry,true);
+    leaf(4.986,9.707,0.89,315,DM.entry,true);
     // scorrevole a scomparsa, aperta a metà, con maniglioni a incasso
     box(4.95,5.75,10.112,10.142,0.01,dh,DM.leaf,wallGroup);
     if(cut>1.05){box(5.69,5.72,10.108,10.112,0.85,1.15,DM.pull,wallGroup);box(5.69,5.72,10.142,10.146,0.85,1.15,DM.pull,wallGroup);}
@@ -539,7 +545,7 @@ function rbox(x1,x2,y1,y2,h0,h1,m,r,parent){
 function sph(x,y,h,r,m,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.position.set(X(x),h,Z(y));o.scale.set(sx||1,sy||1,sz||1);o.castShadow=o.receiveShadow=true;furn.add(o);return o;}
 const F={
   oak:M(0xc9a272,{roughness:.55}),oakDark:M(0x8a6040,{roughness:.6}),walnut:M(0x6b4a33,{roughness:.5}),
-  lacq:M(0x8fa39a,{roughness:.35}),lacqW:M(0xbfc4bd,{roughness:.35}),quartz:M(0xe9e6df,{roughness:.2}),
+  lacq:M(0x35514a,{roughness:.3}),lacqW:M(0xbfc4bd,{roughness:.35}),quartz:M(0xe9e6df,{roughness:.2}),
   inox:M(0xc4c8cb,{roughness:.25,metalness:.75}),brass:M(0xc9a45c,{roughness:.3,metalness:.8}),blk:M(0x2a2c2e,{roughness:.45}),
   velvet:M(0x5f7d74,{roughness:.95}),velvetL:M(0x6f8d84,{roughness:.95}),mustard:M(0xd2a23c,{roughness:.95}),terra:M(0xc0704a,{roughness:.95}),linen:M(0xeeeae2,{roughness:.95}),
   duvet:M(0xf1efe9,{roughness:.95}),plaid:M(0x7f93a8,{roughness:.95}),head:M(0xb7a58d,{roughness:.95}),
@@ -594,21 +600,37 @@ for(let y=kY1;y<kY2-0.01;y+=0.6){const y2=Math.min(y+0.6,kY2);rbox(4.24,4.296,y+
   box(4.296,4.31,y+0.12,y2-0.12,0.78,0.795,F.brass,furn);}                  // ante con maniglia ottone
 box(3.696,4.24,kY1,kY2,0.1,0.86,F.lacq,furn);
 rbox(3.696,4.33,kY1,kY2,0.86,0.9,F.quartz,0.006);                            // top
-box(3.696,3.71,kY1,kY2,0.9,1.5,F.quartz,furn);                               // alzatina
-box(3.75,4.2,12.95,13.5,0.885,0.902,F.inox,furn);                            // lavello
-cyl(3.79,13.22,0.018,0.9,1.2,F.inox,furn,10);const sp=cyl(3.87,13.22,0.012,1.18,1.2,F.inox,furn,8);sp.scale.set(8,1,1);
-rbox(3.8,4.2,11.6,12.2,0.9,0.912,F.blk,0.004);                               // piano induzione
-[[3.92,11.75],[4.08,11.75],[3.92,12.05],[4.08,12.05]].forEach(([x,y])=>cyl(x,y,0.075,0.912,0.914,M(0x45484b,{roughness:.3}),furn,24));
-rbox(3.696,4.04,kY1,kY2,1.52,2.2,F.lacqW,0.006);                             // pensili
-for(let y=kY1+0.6;y<kY2;y+=0.6)box(4.04,4.045,y-.003,y+.003,1.53,2.19,F.gap||mat.gap,furn);
-box(3.75,4.03,11.65,12.15,1.45,1.52,F.inox,furn);                            // cappa integrata
-cyl(4.02,11.9,0.06,1.44,1.45,F.lampOn,furn,16);
-rbox(3.696,4.296,13.824,14.424,0,2.2,F.lacqW,0.006);                         // colonna frigo/forno
-box(4.296,4.302,13.84,14.41,1.1,1.112,mat.gap,furn);
-rbox(4.296,4.31,13.86,14.39,0.5,0.95,F.blk,0.004);                           // forno
-box(4.296,4.315,13.9,13.93,1.25,1.95,F.brass,furn);
+// alzatina in piastrelle diamantate verde-acqua
+const tileK=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#cfd8cf';g.fillRect(0,0,w,h);const bw=128,bh=64;
+  for(let r=0;r<h/bh;r++)for(let c=-1;c<w/bw+1;c++){const x=c*bw+(r%2?bw/2:0),y=r*bh,v=Math.floor(rnd(r*31+c*7)*18);
+    g.fillStyle=`rgb(${120+v},${158+v},${146+v})`;g.fillRect(x+3,y+3,bw-6,bh-6);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x+3,y+3,bw-6,10);}});
+tileK.repeat.set((kY2-kY1)/0.6,0.6/0.3);
+box(3.696,3.71,kY1,kY2,0.9,1.5,new THREE.MeshStandardMaterial({map:tileK,roughness:.25}),furn);   // alzatina
+// lavello in fragranite antracite con miscelatore alto
+const sinkM=M(0x3b3e42,{roughness:.35}),sinkIn=M(0x232527,{roughness:.5});
+rbox(3.74,4.22,13.22,13.75,0.9,0.907,sinkM,0.01);rbox(3.79,4.17,13.27,13.7,0.907,0.909,sinkIn,0.02);
+cyl(4.0,13.485,0.025,0.9085,0.91,F.inox,furn,16);
+cyl(3.79,13.485,0.022,0.9,0.92,F.inox,furn,16);cyl(3.79,13.485,0.014,0.92,1.28,F.inox,furn,12);
+box(3.79,3.99,13.475,13.495,1.26,1.28,F.inox,furn);box(3.975,3.995,13.475,13.495,1.17,1.28,F.inox,furn);box(3.81,3.83,13.465,13.505,1.1,1.12,F.inox,furn);
+// piano induzione allineato al modulo del forno
+rbox(3.78,4.22,11.4,11.955,0.9,0.912,F.blk,0.004);
+[[3.9,11.53],[4.1,11.53],[3.9,11.83],[4.1,11.83]].forEach(([x,y])=>cyl(x,y,0.075,0.912,0.914,M(0x45484b,{roughness:.3}),furn,24));
+// forno sotto il piano cottura
+rbox(4.296,4.318,11.39,11.965,0.12,0.7,M(0x1d1f21,{roughness:.1,metalness:.3}),0.004);
+box(4.296,4.322,11.39,11.965,0.7,0.78,F.inox,furn);
+box(4.33,4.345,11.45,11.905,0.63,0.645,F.inox,furn);[11.46,11.895].forEach(y=>box(4.318,4.33,y-.006,y+.006,0.63,0.645,F.inox,furn));
+[11.5,11.6].forEach(y=>cyl(4.326,y,0.014,0.73,0.75,F.blk,furn,12).rotation.z=Math.PI/2);
+// pensili in rovere
+rbox(3.696,4.04,kY1,kY2,1.52,2.2,F.oak,0.006);
+for(let y=kY1+0.6;y<kY2;y+=0.6)box(4.04,4.045,y-.003,y+.003,1.53,2.19,mat.gap,furn);
+box(3.75,4.03,11.43,11.93,1.45,1.52,F.inox,furn);cyl(4.02,11.68,0.06,1.44,1.45,F.lampOn,furn,16);   // cappa
+// frigorifero combinato inox con congelatore sotto + pensile sopra
+rbox(3.696,4.33,13.83,14.42,0.02,2.0,F.inox,0.012);
+box(4.33,4.334,13.84,14.41,0.84,0.85,mat.gap,furn);
+[[0.95,1.75],[0.5,0.78]].forEach(([a,b])=>{box(4.355,4.37,13.875,13.895,a,b,F.inox,furn);[a+.02,b-.02].forEach(h=>box(4.33,4.355,13.878,13.892,h-.01,h+.01,F.inox,furn));});
+rbox(3.696,4.33,13.83,14.42,2.02,2.2,F.oak,0.006);
 [[3.9,11.0],[3.82,10.6]].forEach(([x,y],i)=>{rbox(x-.06,x+.06,y-.06,y+.06,0.9,i?1.05:1.18,i?F.terra:F.pot,0.03);});
-sph(3.9,13.6,0.96,0.07,F.mustard);sph(3.83,13.7,0.95,0.06,F.mustard);
+sph(3.95,12.4,0.96,0.07,F.mustard);sph(3.88,12.5,0.95,0.06,F.mustard);
 
 // --- tavolo da pranzo rotondo-ovale con sedie imbottite
 const tbl=rbox(5.0,6.4,12.2,13.0,0.72,0.76,F.oak,0.02);
@@ -670,9 +692,23 @@ box(5.775,5.795,7.317,8.324,0.05,0.07,F.blk,furn);box(5.795,5.805,7.9,7.92,0.9,1
 rbox(4.986,5.0,7.79,7.94,1.0,1.18,F.inox,0.004);cyl(5.0,7.862,0.008,1.1,2.05,F.inox,furn,6);  // miscelatore e asta
 const sh=cyl(5.25,7.862,0.12,2.03,2.05,F.inox,furn,24);
 box(4.996,5.25,7.855,7.869,2.04,2.05,F.inox,furn);
-function san(cy,bidet){rbox(4.986,5.14,cy-.17,cy+.17,0.32,bidet?0.42:0.8,F.ceramic,0.04);      // sanitari sospesi
-  rbox(5.14,5.548,cy-.175,cy+.175,0.06,0.4,F.ceramic,0.14);rbox(5.14,5.56,cy-.18,cy+.18,0.4,0.42,F.ceramic,0.012);
-  if(bidet)cyl(5.05,cy,0.012,0.42,0.52,F.inox,furn,8);else rbox(4.986,5.0,cy-.11,cy+.11,0.95,1.1,F.inox,0.004);}
+function san(cy,bidet){ // sanitari sospesi a forma ovale
+  const ell=(cx,h0,h1,rx,rz,top,m)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(1,top,1,48),m);o.scale.set(rx,h1-h0,rz);o.position.set(X(cx),(h0+h1)/2,Z(cy));o.castShadow=o.receiveShadow=true;furn.add(o);return o;};
+  rbox(4.986,5.16,cy-.16,cy+.16,0.14,0.40,F.ceramic,0.05);                    // attacco a muro
+  ell(5.3,0.14,0.40,0.245,0.18,0.72,F.ceramic);                              // vaso
+  ell(5.3,0.40,0.41,0.25,0.185,1,F.ceramic);                                 // bordo
+  if(!bidet){
+    ell(5.31,0.41,0.432,0.25,0.186,1,M(0xf4f4f2,{roughness:.2}));            // sedile
+    ell(5.31,0.432,0.45,0.245,0.182,0.96,M(0xfbfbfa,{roughness:.15}));        // coperchio
+    box(5.06,5.1,cy-.05,cy+.05,0.41,0.44,F.inox,furn);                       // cerniere
+    rbox(4.986,4.998,cy-.125,cy+.125,0.98,1.15,F.ceramic,0.008);             // placca di scarico
+    rbox(4.995,5.0,cy-.1,cy-.005,1.0,1.13,F.inox,0.004);rbox(4.995,5.0,cy+.005,cy+.1,1.0,1.13,F.inox,0.004);
+  }else{
+    ell(5.32,0.405,0.411,0.19,0.13,1,M(0xd9dfe2,{roughness:.2}));            // catino
+    cyl(5.07,cy,0.022,0.41,0.43,F.inox,furn,16);cyl(5.07,cy,0.014,0.43,0.5,F.inox,furn,12);
+    box(5.07,5.15,cy-.008,cy+.008,0.485,0.5,F.inox,furn);                   // miscelatore
+    cyl(5.0,cy,0.018,0.0,0,F.inox,furn,8);
+  }}
 san(6.536,false);san(5.996,true);
 rbox(6.359,6.886,6.217,7.117,0.45,0.82,vanity,0.01);                            // mobile lavabo 50x90
 box(6.353,6.359,6.25,7.08,0.63,0.632,mat.gap,furn);
@@ -703,11 +739,11 @@ const q3=rbox(7.45,7.6,6.65,7.3,0.56,0.8,F.terra,0.06);q3.rotation.z=0.3;
 (function(){const pts=[[8.251,9.777],[10.392,9.777],[10.392,6.132],[9.792,6.132],[9.792,8.577],[9.192,9.177],[8.251,9.177]];
   const s=new THREE.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(X(x),Z(y)):s.moveTo(X(x),Z(y)));
   const g=new THREE.ExtrudeGeometry(s,{depth:2.45,bevelEnabled:false});g.rotateX(Math.PI/2);
-  const o=new THREE.Mesh(g,woodV(M(0x8a6342),1,0.5));o.position.y=2.45;o.castShadow=o.receiveShadow=true;furn.add(o);
+  const o=new THREE.Mesh(g,woodV(M(0xa98257),1,0.5));o.position.y=2.45;o.castShadow=o.receiveShadow=true;furn.add(o);
   for(let x=8.251+0.47;x<9.19;x+=0.47)box(x-.003,x+.003,9.171,9.177,0.03,2.42,mat.gap,furn);
   for(let y=6.132+0.49;y<8.57;y+=0.49)box(9.786,9.792,y-.003,y+.003,0.03,2.42,mat.gap,furn);
-  [[8.70,9.17],[9.18,9.17]].forEach(([x,y])=>box(x-.008,x+.008,y-.02,y,0.95,1.55,F.brass,furn));
-  [6.9,7.85].forEach(y=>box(9.772,9.792,y-.008,y+.008,0.95,1.55,F.brass,furn));
+  [[8.70,9.17],[9.18,9.17]].forEach(([x,y])=>box(x-.008,x+.008,y-.02,y,0.95,1.55,F.inox,furn));
+  [6.9,7.85].forEach(y=>box(9.772,9.792,y-.008,y+.008,0.95,1.55,F.inox,furn));
   box(9.792-.003,9.792+.003,6.132,6.132+.006,0,0,mat.gap,furn);})();
 rbox(7.6,9.5,5.75,8.25,0,0.014,new THREE.MeshStandardMaterial({map:rugT,roughness:1}),0.005).castShadow=false;
 plant(9.45,5.85,0.85);
@@ -789,6 +825,7 @@ const views={
   v3d:{theta:-0.75,phi:0.95,r:15,t:[4.2,0.6,4.75],cut:2.8},
   vtop:{theta:0,phi:0.02,r:16,t:[4.2,0,4.75],cut:2.8},
   vliv:{theta:-0.55,phi:0.9,r:7.5,t:[4.4,0.6,2.6],cut:1.6},
+  vcuc:{theta:1.3,phi:1.38,r:4.2,t:[1.6,1.0,2.6],cut:2.8},
   varm:{theta:-Math.PI/2,phi:1.2,r:4.2,t:[7.6,1.2,2.5],cut:2.8},
   vbed:{theta:-0.55,phi:0.85,r:7.5,t:[6.2,0.6,6.8],cut:1.6}
 };
