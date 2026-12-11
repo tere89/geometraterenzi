@@ -69,8 +69,8 @@ input[type=checkbox]{accent-color:var(--accent)}
       <label for="cut">Muri <input id="cut" type="range" min="0.3" max="2.8" step="0.05" value="2.8"></label>
       <span class="val" id="cutv">2,80 m</span>
       <label for="furn"><input id="furn" type="checkbox" checked> Arredi</label>
-      <label for="ctx"><input id="ctx" type="checkbox" checked> Contesto</label>
-      <label for="txt"><input id="txt" type="checkbox" checked> Scritte</label>
+      <label for="ctx"><input id="ctx" type="checkbox"> Contesto</label>
+      <label for="txt"><input id="txt" type="checkbox"> Scritte</label>
       <label for="dim"><input id="dim" type="checkbox"> Misure</label>
     </div>
   </div>
@@ -804,6 +804,7 @@ const cutEl=document.getElementById('cut'),cutV=document.getElementById('cutv');
 function onCut(){const v=+cutEl.value;cutV.textContent=v.toFixed(2).replace('.',',')+' m';buildArch(v);if(typeof envTone==='function')envTone();}
 cutEl.addEventListener('input',onCut);
 document.getElementById('furn').addEventListener('change',e=>furn.visible=e.target.checked);
+ctx.visible=false;
 document.getElementById('ctx').addEventListener('change',e=>ctx.visible=e.target.checked);
 const txtEl=document.getElementById('txt');
 document.getElementById('dim').addEventListener('change',e=>{dims.visible=e.target.checked;if(e.target.checked){labels.visible=false;document.getElementById('vtop').click();}});
