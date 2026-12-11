@@ -66,12 +66,12 @@ input[type=checkbox]{accent-color:var(--accent)}
       <button id="vbed" aria-pressed="false">Camera</button>
     </div>
     <div class="group">
-      <label for="cut">Muri <input id="cut" type="range" min="0.3" max="2.8" step="0.05" value="2.8"></label>
+      <label for="cut">Muri <input id="cut" autocomplete="off" type="range" min="0.3" max="2.8" step="0.05" value="2.8"></label>
       <span class="val" id="cutv">2,80 m</span>
-      <label for="furn"><input id="furn" type="checkbox" checked> Arredi</label>
-      <label for="ctx"><input id="ctx" type="checkbox"> Contesto</label>
-      <label for="txt"><input id="txt" type="checkbox"> Scritte</label>
-      <label for="dim"><input id="dim" type="checkbox"> Misure</label>
+      <label for="furn"><input id="furn" autocomplete="off" type="checkbox" checked> Arredi</label>
+      <label for="ctx"><input id="ctx" autocomplete="off" type="checkbox"> Contesto</label>
+      <label for="txt"><input id="txt" autocomplete="off" type="checkbox"> Scritte</label>
+      <label for="dim"><input id="dim" autocomplete="off" type="checkbox"> Misure</label>
     </div>
   </div>
 </div>
@@ -807,6 +807,9 @@ document.getElementById('furn').addEventListener('change',e=>furn.visible=e.targ
 ctx.visible=false;
 document.getElementById('ctx').addEventListener('change',e=>ctx.visible=e.target.checked);
 const txtEl=document.getElementById('txt');
+// livelli all'apertura: solo Arredi (il browser non deve ripristinare lo stato vecchio delle caselle)
+['ctx','txt','dim'].forEach(id=>{const e=document.getElementById(id);e.checked=false;e.autocomplete='off';});
+{const e=document.getElementById('furn');e.checked=true;e.autocomplete='off';}furn.visible=true;ctx.visible=false;
 document.getElementById('dim').addEventListener('change',e=>{dims.visible=e.target.checked;if(e.target.checked){labels.visible=false;document.getElementById('vtop').click();}});
 
 function envTone(){scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m&&m.isMeshStandardMaterial&&m.userData.envSet!==1){m.envMapIntensity=(m.metalness>0.5||m.roughness<0.1)?0.8:(m.roughness<0.4?0.12:0.0);m.userData.envSet=1;}});});}
