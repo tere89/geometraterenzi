@@ -46,17 +46,34 @@ input[type=range]{width:110px;accent-color:var(--accent)}
 input[type=checkbox]{accent-color:var(--accent)}
 .hint{position:absolute;top:12px;right:max(16px,env(safe-area-inset-right,0px));font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 @media (max-width:640px){.hint{display:none}h1{font-size:15px;margin:0}.note{display:none}.card{padding:6px 10px}.eyebrow{font-size:10px}button{font-size:12px;padding:6px 8px}label{font-size:12px}input[type=range]{width:80px}.bar{gap:6px;padding-block:6px calc(6px + env(safe-area-inset-bottom,0px))}}
+/* pannello Opzioni: un pulsante in alto a sinistra apre viste e livelli (leggibile su ogni telefono) */
+#optBtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:6;font:600 14px var(--sans);background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:9px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
+#optBtn:hover{filter:brightness(1.07)}
+#opt{position:absolute;top:calc(60px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:6;width:min(340px,calc(100% - 32px));max-height:calc(100% - 76px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:12px;backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,.16)}
+#opt[hidden]{display:none!important}
+#opt .card{position:static;border:0;padding:0;background:none;max-width:none;backdrop-filter:none}
+#opt .note{display:block!important}
+#opt .bar{position:static;padding:0;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+#opt .group{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px}
+#opt .group+.group{grid-template-columns:1fr auto;align-items:center;row-gap:8px}
+#opt .group button{padding:9px 6px;font-size:13px}
+#opt label{padding:2px 4px;font-size:14px}
+#opt input[type=range]{width:100%;min-width:0;flex:1}
+#opt label[for=cut]{display:flex;gap:8px}
+#opt input[type=checkbox]{width:18px;height:18px}
 #err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
 </style>
 
 <div id="app">
   <canvas id="c" aria-label="Modello 3D del piano rialzato"></canvas>
+  <div class="hint">Trascina per ruotare · Tasto destro o due dita per spostare · Rotella o pizzico per zoom</div>
+  <button id="optBtn" type="button" aria-expanded="false" aria-controls="opt">☰ Opzioni</button>
+  <div id="opt" hidden>
   <div class="card">
     <div class="eyebrow">Proposta di progetto</div>
     <h1>PIANO RIALZATO</h1>
     <p class="note">Soggiorno 27,03 m² con angolo cottura 4,35 m², ingresso 2,57 m², bagno 5,32 m², camera 14,49 m², armadio a muro 2,17 m². Arredi indicativi.</p>
   </div>
-  <div class="hint">Trascina per ruotare · Tasto destro o due dita per spostare · Rotella o pizzico per zoom</div>
   <div class="bar">
     <div class="group" role="group" aria-label="Viste">
       <button id="v3d" aria-pressed="true">Vista 3D</button>
@@ -74,6 +91,7 @@ input[type=checkbox]{accent-color:var(--accent)}
       <label for="txt"><input id="txt" autocomplete="off" type="checkbox"> Scritte</label>
       <label for="dim"><input id="dim" autocomplete="off" type="checkbox"> Misure</label>
     </div>
+  </div>
   </div>
 </div>
 
@@ -866,6 +884,13 @@ document.getElementById('dim').addEventListener('change',e=>{dims.visible=e.targ
 
 function envTone(){scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m&&m.isMeshStandardMaterial&&m.userData.envSet!==1){m.envMapIntensity=(m.metalness>0.5||m.roughness<0.1)?0.8:(m.roughness<0.4?0.12:0.0);m.userData.envSet=1;}});});}
 envTone();
+// pannello Opzioni
+const optBtn=document.getElementById('optBtn'),optP=document.getElementById('opt');
+function setOpt(o){optP.hidden=!o;optBtn.setAttribute('aria-expanded',String(o));optBtn.textContent=o?'✕ Chiudi':'☰ Opzioni';}
+optBtn.addEventListener('click',()=>setOpt(optP.hidden));
+canvas.addEventListener('pointerdown',()=>setOpt(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')setOpt(false);});
+Object.keys(views).forEach(k=>document.getElementById(k).addEventListener('click',()=>{if(innerWidth<700)setOpt(false);}));
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();st.r*=fitK();goal.r=st.r;applyCam();
 function loop(){requestAnimationFrame(loop);
