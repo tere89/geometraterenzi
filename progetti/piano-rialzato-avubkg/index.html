@@ -54,20 +54,33 @@ input[type=checkbox]{accent-color:var(--accent)}
 #opt .card{position:static;border:0;padding:0;background:none;max-width:none;backdrop-filter:none}
 #opt .note{display:block!important}
 #opt .bar{position:static;padding:0;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
-#opt .group{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px}
-#opt .group+.group{grid-template-columns:1fr auto;align-items:center;row-gap:8px}
+#opt .group{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 12px;padding:10px}
 #opt .group button{padding:9px 6px;font-size:13px}
 #opt label{padding:2px 4px;font-size:14px}
 #opt input[type=range]{width:100%;min-width:0;flex:1}
 #opt label[for=cut]{display:flex;gap:8px}
 #opt input[type=checkbox]{width:18px;height:18px}
+/* viste sempre visibili in basso, scorrevoli col dito */
+#views{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+  padding-block:10px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+#views::-webkit-scrollbar{display:none}
+#views button{flex:0 0 auto;scroll-snap-align:center;min-height:44px;padding:10px 18px;border-radius:999px;font:600 14px var(--sans);background:var(--panel);color:var(--fg);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.12);backdrop-filter:blur(6px)}
+#views button:first-child{margin-left:auto}#views button:last-child{margin-right:auto}
+#views button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#optBtn{min-height:44px}
+#ghint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5;width:max-content;max-width:calc(100% - 32px);text-align:center;font:500 13px/1.4 var(--sans);color:#fff;background:rgba(29,35,41,.82);padding:8px 14px;border-radius:999px;transition:opacity .5s;pointer-events:none}
+#ghint.out{opacity:0}
+@media (prefers-reduced-motion:reduce){#ghint{transition:none}}
 #err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
 </style>
 
 <div id="app">
   <canvas id="c" aria-label="Modello 3D del piano rialzato"></canvas>
   <div class="hint">Trascina per ruotare · Tasto destro o due dita per spostare · Rotella o pizzico per zoom</div>
+  <nav id="views" aria-label="Viste"><button id="v3d" aria-pressed="true">Vista 3D</button><button id="vtop" aria-pressed="false">Pianta</button><button id="vliv" aria-pressed="false">Soggiorno</button><button id="vcuc" aria-pressed="false">Cucina</button><button id="varm" aria-pressed="false">Armadio</button><button id="vbed" aria-pressed="false">Camera</button></nav>
   <button id="optBtn" type="button" aria-expanded="false" aria-controls="opt">☰ Opzioni</button>
+  <div id="ghint" hidden>Un dito: ruota · Due dita: zoom e sposta · Doppio tocco: torna alla vista 3D</div>
   <div id="opt" hidden>
   <div class="card">
     <div class="eyebrow">Proposta di progetto</div>
@@ -75,14 +88,6 @@ input[type=checkbox]{accent-color:var(--accent)}
     <p class="note">Soggiorno 27,03 m² con angolo cottura 4,35 m², ingresso 2,57 m², bagno 5,32 m², camera 14,49 m², armadio a muro 2,17 m². Arredi indicativi.</p>
   </div>
   <div class="bar">
-    <div class="group" role="group" aria-label="Viste">
-      <button id="v3d" aria-pressed="true">Vista 3D</button>
-      <button id="vtop" aria-pressed="false">Pianta</button>
-      <button id="vliv" aria-pressed="false">Soggiorno</button>
-      <button id="vcuc" aria-pressed="false">Cucina</button>
-      <button id="varm" aria-pressed="false">Armadio</button>
-      <button id="vbed" aria-pressed="false">Camera</button>
-    </div>
     <div class="group">
       <label for="cut">Muri <input id="cut" autocomplete="off" type="range" min="0.3" max="2.8" step="0.05" value="2.8"></label>
       <span class="val" id="cutv">2,80 m</span>
@@ -837,7 +842,7 @@ tag('h 2,80',7.6,11.5,DH+0.05,1.4,true);tag('h 2,77',8.7,8.9,DH+0.05,1.4,true);t
 // ---- controlli orbitali
 const target=new THREE.Vector3(4.2,0.6,4.75);
 const st={theta:-0.75,phi:0.95,r:15};const goal={theta:st.theta,phi:st.phi,r:st.r,t:target.clone()};
-function fitK(){const a=camera.aspect||1;return a<1?Math.min(2.3,0.95/a):1;}
+function fitK(){const a=camera.aspect||1;return a<0.85?Math.min(1.8,0.86/a):(a<1?Math.min(1.6,0.95/a):1);}
 function applyCam(){const sp=Math.sin(st.phi);camera.position.set(target.x+st.r*sp*Math.sin(st.theta),target.y+st.r*Math.cos(st.phi),target.z+st.r*sp*Math.cos(st.theta));camera.lookAt(target);}
 let animating=false;
 const pts=new Map();let last=null;
@@ -891,7 +896,16 @@ optBtn.addEventListener('click',()=>setOpt(optP.hidden));
 canvas.addEventListener('pointerdown',()=>setOpt(false));
 addEventListener('keydown',e=>{if(e.key==='Escape')setOpt(false);});
 Object.keys(views).forEach(k=>document.getElementById(k).addEventListener('click',()=>{if(innerWidth<700)setOpt(false);}));
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+// usabilita' da telefono
+const coarse=matchMedia('(pointer:coarse)').matches,gh=document.getElementById('ghint');
+if(coarse){gh.hidden=false;const hideG=()=>{gh.classList.add('out');setTimeout(()=>gh.hidden=true,600);};setTimeout(hideG,7000);canvas.addEventListener('pointerdown',hideG,{once:true});}
+let lastTap=0,tapX=0,tapY=0,downAt=0,downX=0,downY=0;
+canvas.addEventListener('pointerdown',e=>{downAt=performance.now();downX=e.clientX;downY=e.clientY;});
+canvas.addEventListener('pointerup',e=>{if(performance.now()-downAt>300||Math.hypot(e.clientX-downX,e.clientY-downY)>12)return;const t=performance.now();
+  if(t-lastTap<350&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<40){document.getElementById('v3d').click();lastTap=0;}else{lastTap=t;tapX=e.clientX;tapY=e.clientY;}});
+canvas.addEventListener('dblclick',()=>document.getElementById('v3d').click());
+Object.keys(views).forEach(k=>document.getElementById(k).addEventListener('click',e=>{try{e.currentTarget.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}catch(_){}}));
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=camera.aspect<0.85?58:42;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();st.r*=fitK();goal.r=st.r;applyCam();
 function loop(){requestAnimationFrame(loop);
   if(animating){const f=reduce?1:0.09;st.theta+=(goal.theta-st.theta)*f;st.phi+=(goal.phi-st.phi)*f;st.r+=(goal.r-st.r)*f;target.lerp(goal.t,f);
