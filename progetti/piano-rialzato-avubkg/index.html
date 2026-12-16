@@ -718,6 +718,18 @@ mirror(5.4,8.324,1.675,0.4,0.65,Math.PI,F.oak);
 // appendiabiti sulla parete libera dell'ingresso (non sulla porta d'ingresso)
 rbox(6.1,6.8,9.70,9.777,1.6,1.66,F.oak,0.01);
 [6.25,6.45,6.65].forEach(x=>{const h=cyl(x,9.68,0.012,0,0.06,mat.steel,furn,8);h.rotation.x=Math.PI/2;h.position.y=1.58;});
+// due giubbotti appesi all'appendiabiti (cappotto cammello e piumino blu)
+function giubbotto(cx,yb,col,piumino){const m=fabricify(M(col)),d=M(new THREE.Color(col).multiplyScalar(0.7).getHex(),{roughness:.9});const yf=yb-0.13;
+  rbox(cx-0.2,cx+0.2,yf,yb,0.82,1.44,m,0.05);                                  // corpo
+  rbox(cx-0.15,cx+0.15,yf+0.01,yb-0.005,1.40,1.52,m,0.05);                      // spalle
+  rbox(cx-0.07,cx+0.07,yf+0.02,yb,1.50,1.58,d,0.03);                            // collo / cappuccio
+  [-1,1].forEach(sg=>rbox(cx+sg*0.2-0.04,cx+sg*0.2+0.04,yf+0.015,yb-0.015,0.86,1.42,m,0.035));   // maniche
+  box(cx-0.006,cx+0.006,yf-0.004,yf,0.84,1.48,piumino?F.inox:d,furn);          // zip / abbottonatura
+  if(piumino){[0.95,1.08,1.21,1.34].forEach(h=>box(cx-0.21,cx+0.21,yf-0.003,yf,h-0.004,h+0.004,d,furn));}
+  else{[-1,1].forEach(sg=>box(cx+sg*0.11-0.06,cx+sg*0.11+0.06,yf-0.003,yf,1.0,1.006,d,furn));}   // tasche
+}
+giubbotto(6.27,9.66,0xa97b52,false);giubbotto(6.63,9.645,0x3d4b5e,true);
+
 sph(5.6,8.47,1.08,0.05,F.leaf);
 
 // --- bagno (da Disegno1.dxf arredato)
