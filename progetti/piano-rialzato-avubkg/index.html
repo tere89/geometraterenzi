@@ -738,9 +738,9 @@ box(5.775,5.795,7.219,8.224,0.05,0.07,F.blk,furn);box(5.795,5.805,7.8,7.82,0.9,1
 rbox(4.996,5.012,7.69,7.84,1.0,1.18,F.inox,0.004);cyl(5.008,7.764,0.008,1.1,2.05,F.inox,furn,6);  // miscelatore e asta
 const sh=cyl(5.25,7.764,0.12,2.03,2.05,F.inox,furn,24);
 box(4.996,5.25,7.757,7.771,2.04,2.05,F.inox,furn);
-// controparete da 10 cm: dietro al wc alta 1,50, dietro al bidet scende a 0,50, tutta rivestita come le pareti
+// controparete da 10 cm: dietro al wc alta 1,50, dietro al bidet scende a 0,80, tutta rivestita come le pareti
 box(4.986,5.086,5.523,6.22,0,1.5,mat.wall,scene);
-box(4.986,5.086,6.22,6.824,0,0.5,mat.wall,scene);
+box(4.986,5.086,6.22,6.824,0,0.8,mat.wall,scene);
 // rivestimento bagno h 2,00 in gres effetto pietra chiaro (60x120 verticale), in tinta con il pavimento; anche doccia e controparete
 (function(){
   const base=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#b9b2a7';g.fillRect(0,0,w,h);
@@ -750,28 +750,29 @@ box(4.986,5.086,6.22,6.824,0,0.5,mat.wall,scene);
   const TG=new THREE.Group();scene.add(TG);
   // pannelli: [x1,x2,y1,y2,h0,h1] spessore 1 cm sul lato interno del bagno
   const P=[
-    [4.986,4.996,6.824,8.224,0,2.0],[4.986,4.996,5.523,6.824,1.5,2.0],[4.986,4.996,6.22,6.824,0.51,1.5],   // parete ovest (doccia compresa)
+    [4.986,4.996,6.824,8.224,0,2.0],[4.986,4.996,5.523,6.824,1.5,2.0],[4.986,4.996,6.22,6.824,0.81,1.5],   // parete ovest (doccia compresa)
     [6.876,6.886,5.523,8.224,0,2.0],                                                                     // parete verso la camera
     [4.986,6.886,5.523,5.533,0,0.9],[4.986,5.036,5.523,5.533,0.9,2.0],[6.136,6.886,5.523,5.533,0.9,2.0], // parete finestra
     [4.986,5.886,8.214,8.224,0,2.0],[6.636,6.886,8.214,8.224,0,2.0],                                     // parete porta (doccia compresa)
-    [5.086,5.096,5.523,6.22,0,1.5],[5.086,5.096,6.22,6.824,0,0.5],                                       // controparete: fronte
-    [4.986,5.096,6.22,6.23,0.51,1.5],[4.986,5.096,6.824,6.834,0,0.51],
-    [4.986,5.096,5.523,6.23,1.5,1.51],[4.986,5.096,6.22,6.834,0.5,0.51]                                  // controparete: piani sopra                                    // controparete: fianchi
+    [5.086,5.096,5.523,6.22,0,1.5,1],[5.086,5.096,6.22,6.824,0,0.8,1],                                       // controparete: fronte
+    [4.986,5.096,6.22,6.23,0.81,1.5,1],[4.986,5.096,6.824,6.834,0,0.81,1],
+    [4.986,5.096,5.523,6.23,1.5,1.515,1],[4.986,5.096,6.22,6.834,0.8,0.815,1]                                  // controparete: piani sopra                                    // controparete: fianchi
   ];
   window.buildTiles=function(cut){TG.children.slice().forEach(o=>{o.geometry.dispose();TG.remove(o);});
-    P.forEach(([x1,x2,y1,y2,h0,h1])=>{const top=Math.min(h1,cut);if(top<=h0+0.01)return;const L=Math.max(x2-x1,y2-y1);
-      const t=base.clone();t.needsUpdate=true;t.repeat.set(L/0.6,(top-h0)/1.2);t.offset.set(0,(h0%1.2)/1.2);
-      const o=box(x1,x2,y1,y2,h0,top,new THREE.MeshStandardMaterial({map:t,roughness:.35}),TG);o.castShadow=false;});};
+    P.forEach(([x1,x2,y1,y2,h0,h1,cw])=>{const top=cw?h1:Math.min(h1,cut);   // la controparete non si seziona
+      if(top<=h0+0.001)return;const L=Math.max(x2-x1,y2-y1);
+      const flat=(top-h0)<0.05,D=Math.min(x2-x1,y2-y1);const t=base.clone();t.needsUpdate=true;t.repeat.set(L/0.6,flat?Math.max(D,0.3)/1.2:(top-h0)/1.2);t.offset.set(flat?0.13:0,flat?0.31:(h0%1.2)/1.2);
+      const o=box(x1,x2,y1,y2,h0,top,new THREE.MeshStandardMaterial({map:t,roughness:flat?.7:.35,color:flat?0xd0d0d0:0xffffff}),TG);o.castShadow=false;});};
   buildTiles(+document.getElementById('cut').value||2.8);
 })();
 // termoarredo elettrico sopra il bidet (scaldasalviette a scala, antracite)
 (function(){const tm=M(0x34373a,{roughness:.35,metalness:.4}),xc=5.045,y1=6.3,y2=6.76;
-  [y1,y2].forEach(y=>cyl(xc,y,0.016,0.62,1.82,tm,furn,12));
+  [y1,y2].forEach(y=>cyl(xc,y,0.016,0.92,2.12,tm,furn,12));
   const bar=(h)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,y2-y1,10),tm);o.rotation.x=Math.PI/2;o.position.set(X(xc),h,Z((y1+y2)/2));o.castShadow=true;furn.add(o);};
-  [0.68,0.74,0.80,0.86,1.06,1.12,1.18,1.24,1.44,1.50,1.56,1.62,1.74,1.80].forEach(bar);
-  rbox(5.02,5.07,y2-0.05,y2+0.03,0.64,0.76,tm,0.006);                            // resistenza / termostato
-  rbox(5.06,5.075,y2-0.035,y2+0.015,0.71,0.73,F.lampOn,0.002);
-  rbox(5.066,5.086,6.38,6.68,0.98,1.27,F.terra,0.006);rbox(5.03,5.086,6.38,6.68,1.24,1.27,F.terra,0.008);   // asciugamano appeso
+  [0.98,1.04,1.10,1.16,1.36,1.42,1.48,1.54,1.74,1.80,1.86,1.92,2.04,2.10].forEach(bar);
+  rbox(5.02,5.07,y2-0.05,y2+0.03,0.94,1.06,tm,0.006);                            // resistenza / termostato
+  rbox(5.06,5.075,y2-0.035,y2+0.015,1.01,1.03,F.lampOn,0.002);
+  rbox(5.066,5.086,6.38,6.68,1.28,1.57,F.terra,0.006);rbox(5.03,5.086,6.38,6.68,1.54,1.57,F.terra,0.008);   // asciugamano appeso
 })();
 function san(cy,bidet){ // sanitari sospesi a forma ovale, sulla controparete
   const W=5.086;
