@@ -85,7 +85,7 @@ input[type=checkbox]{accent-color:var(--accent)}
   <div class="card">
     <div class="eyebrow">Proposta di progetto</div>
     <h1>PIANO RIALZATO</h1>
-    <p class="note">Soggiorno 27,03 m² con angolo cottura 4,35 m², ingresso 2,57 m², bagno 5,32 m², camera 14,49 m², armadio a muro 2,17 m². Arredi indicativi.</p>
+    <p class="note">Soggiorno 27,03 m² con angolo cottura 4,35 m², ingresso 2,76 m², bagno 5,13 m², camera 14,49 m², armadio a muro 2,17 m². Arredi indicativi.</p>
   </div>
   <div class="bar">
     <div class="group">
@@ -469,12 +469,12 @@ box(3.546,10.776,9.777,14.724,-0.25,-0.001,mat.slab,floors);
 box(4.711,10.776,5.219,9.777,-0.25,-0.001,mat.slab,floors);
 function floorRect(x1,x2,y1,y2,base,size,top){const m=new THREE.MeshStandardMaterial({map:texFor(base,Math.abs(x2-x1),Math.abs(y2-y1),size),roughness:.75});const o=box(x1,x2,y1,y2,-0.02,top,m,floors);o.castShadow=false;return o;}
 floorRect(3.696,10.472,10.077,14.424,woodBase,2.2,0);     // soggiorno e angolo cottura
-floorRect(4.986,6.886,8.424,9.777,woodBase,2.2,0);        // ingresso
+floorRect(4.986,6.886,8.324,9.777,woodBase,2.2,0);        // ingresso
 floorRect(6.986,10.392,5.523,9.777,woodBase,2.2,0);       // camera
-floorRect(4.986,6.886,5.523,8.324,tileBase,1.2,0.008);    // bagno
+floorRect(4.986,6.886,5.523,8.224,tileBase,1.2,0.008);    // bagno
 floorRect(5.225,5.975,9.777,10.077,woodBase,2.2,0);       // soglie
 floorRect(6.886,6.986,8.524,9.324,woodBase,2.2,0);
-floorRect(5.886,6.636,8.324,8.424,woodBase,2.2,0);
+floorRect(5.886,6.636,8.224,8.324,woodBase,2.2,0);
 
 // ---- muri da Disegno1.dxf
 const SILL=0.90, WTOP=0.90+1.55, DTOP=2.10;
@@ -487,7 +487,7 @@ const walls=[
   {x1:2.268,x2:10.472,y1:9.777,y2:10.077,ops:[[5.225,5.975,'d']]},                    // soggiorno / zona notte
   {x1:3.696,x2:6.175,y1:10.077,y2:10.177,ops:[[5.225,5.975,'d']]},                    // nuova controparete con scrigno
   {x1:4.711,x2:4.986,y1:5.523,y2:9.777,ops:[[8.807,9.707,'d']]},                      // vano comune / alloggio (ingresso)
-  {x1:4.986,x2:6.886,y1:8.324,y2:8.424,ops:[[5.886,6.636,'d']]},                      // bagno / ingresso
+  {x1:4.986,x2:6.886,y1:8.224,y2:8.324,ops:[[5.886,6.636,'d']]},                      // bagno / ingresso
   {x1:6.886,x2:6.986,y1:5.523,y2:9.777,ops:[[8.524,9.324,'d']]},                      // bagno-ingresso / camera
   {x1:10.392,x2:10.472,y1:5.523,y2:9.777,ops:[]}                                       // controparete camera
 ];
@@ -524,7 +524,7 @@ function buildArch(cut){
       // imbotte (rivestimento dello spessore del muro)
       if(hz){box(a1,a1+j,f1,f2,0,dh,m,wallGroup);box(a2-j,a2,f1,f2,0,dh,m,wallGroup);if(cut>DTOP)box(a1,a2,f1,f2,DTOP-0.001,DTOP+0.02,m,wallGroup);}
       else{box(f1,f2,a1,a1+j,0,dh,m,wallGroup);box(f1,f2,a2-j,a2,0,dh,m,wallGroup);if(cut>DTOP)box(f1,f2,a1,a2,DTOP-0.001,DTOP+0.02,m,wallGroup);}};
-    frame(true,5.886,6.636,8.324,8.424);
+    frame(true,5.886,6.636,8.224,8.324);
     frame(false,8.524,9.324,6.886,6.986);
     frame(false,8.807,9.707,4.711,4.986,DM.entry);
     frame(true,5.225,5.975,9.777,10.177);
@@ -537,9 +537,9 @@ function buildArch(cut){
       [0.25,1.05,1.85].forEach(y=>{if(y<dh-0.1){const hg=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,0.1,10),DM.handle);hg.position.set(0.005,y,0.026);g.add(hg);}});
       if(cut>1.05){lever(g,w-0.07,0.022,1.0);lever(g,w-0.07,-0.022,1.0);}
       wallGroup.add(g);};
-    leaf(6.636,8.324,0.74,270,DM.leaf);
+    leaf(6.636,8.224,0.74,270,DM.leaf);
     leaf(6.986,9.324,0.79,0,DM.leaf);
-    leaf(4.986,9.707,0.89,315,DM.entry,true);
+    leaf(4.986,8.807,0.89,45,DM.entry,true);
     // scorrevole a scomparsa, aperta a metà, con maniglioni a incasso
     box(4.95,5.75,10.112,10.142,0.01,dh,DM.leaf,wallGroup);
     if(cut>1.05){box(5.69,5.72,10.108,10.112,0.85,1.15,DM.pull,wallGroup);box(5.69,5.72,10.142,10.146,0.85,1.15,DM.pull,wallGroup);}
@@ -713,42 +713,44 @@ cyl(6.75,13.95,0.012,0.02,1.55,F.brass,furn,8);cyl(6.75,13.95,0.14,0,0.025,F.blk
 curtain(4.95,5.25,14.424);curtain(5.93,6.23,14.424);curtain(8.36,8.66,14.424);curtain(9.34,9.64,14.424);
 
 // --- ingresso
-rbox(4.986,5.786,8.424,8.724,0.15,1.0,F.lacqW,0.01);rbox(4.986,5.786,8.424,8.724,1.0,1.03,F.oak,0.006);
-mirror(5.4,8.424,1.675,0.4,0.65,Math.PI,F.oak);
+rbox(4.986,5.786,8.324,8.624,0.15,1.0,F.lacqW,0.01);rbox(4.986,5.786,8.324,8.624,1.0,1.03,F.oak,0.006);
+mirror(5.4,8.324,1.675,0.4,0.65,Math.PI,F.oak);
 // appendiabiti sulla parete libera dell'ingresso (non sulla porta d'ingresso)
 rbox(6.1,6.8,9.70,9.777,1.6,1.66,F.oak,0.01);
 [6.25,6.45,6.65].forEach(x=>{const h=cyl(x,9.68,0.012,0,0.06,mat.steel,furn,8);h.rotation.x=Math.PI/2;h.position.y=1.58;});
-sph(5.6,8.57,1.08,0.05,F.leaf);
+sph(5.6,8.47,1.08,0.05,F.leaf);
 
 // --- bagno (da Disegno1.dxf arredato)
 const vanity=M(0x6b4a33,{roughness:.5});
-rbox(4.986,5.786,7.322,8.322,0,0.05,F.ceramic,0.01);                            // piatto doccia 80x100
+rbox(4.986,5.786,7.224,8.224,0,0.05,F.ceramic,0.01);                            // piatto doccia 80x100
 const sg=new THREE.MeshStandardMaterial({color:0xcfe3ea,transparent:true,opacity:.45,roughness:.15,metalness:.1});
-box(5.78,5.79,7.322,8.322,0.05,2.0,sg,furn).castShadow=false;box(4.986,5.79,7.317,7.327,0.05,2.0,sg,furn).castShadow=false;   // vetri
-[[5.775,5.795,7.317,7.337],[5.775,5.795,7.81,7.83],[5.775,5.795,8.302,8.324],[4.986,5.006,7.312,7.332]].forEach(([a,b,c,d])=>box(a,b,c,d,0.05,2.0,F.blk,furn));
-box(5.775,5.795,7.317,8.324,1.98,2.0,F.blk,furn);box(4.986,5.795,7.312,7.332,1.98,2.0,F.blk,furn);
-box(5.775,5.795,7.317,8.324,0.05,0.07,F.blk,furn);box(5.795,5.805,7.9,7.92,0.9,1.3,F.inox,furn);box(4.986,5.795,7.312,7.332,0.05,0.07,F.blk,furn);
-rbox(4.986,5.0,7.79,7.94,1.0,1.18,F.inox,0.004);cyl(5.0,7.862,0.008,1.1,2.05,F.inox,furn,6);  // miscelatore e asta
-const sh=cyl(5.25,7.862,0.12,2.03,2.05,F.inox,furn,24);
-box(4.996,5.25,7.855,7.869,2.04,2.05,F.inox,furn);
-function san(cy,bidet){ // sanitari sospesi a forma ovale
+box(5.78,5.79,7.224,8.224,0.05,2.0,sg,furn).castShadow=false;box(4.986,5.79,7.219,7.229,0.05,2.0,sg,furn).castShadow=false;   // vetri
+[[5.775,5.795,7.219,7.239],[5.775,5.795,7.71,7.73],[5.775,5.795,8.204,8.224],[4.986,5.006,7.214,7.234]].forEach(([a,b,c,d])=>box(a,b,c,d,0.05,2.0,F.blk,furn));
+box(5.775,5.795,7.219,8.224,1.98,2.0,F.blk,furn);box(4.986,5.795,7.214,7.234,1.98,2.0,F.blk,furn);
+box(5.775,5.795,7.219,8.224,0.05,0.07,F.blk,furn);box(5.795,5.805,7.8,7.82,0.9,1.3,F.inox,furn);box(4.986,5.795,7.214,7.234,0.05,0.07,F.blk,furn);
+rbox(4.986,5.0,7.69,7.84,1.0,1.18,F.inox,0.004);cyl(5.0,7.764,0.008,1.1,2.05,F.inox,furn,6);  // miscelatore e asta
+const sh=cyl(5.25,7.764,0.12,2.03,2.05,F.inox,furn,24);
+box(4.996,5.25,7.757,7.771,2.04,2.05,F.inox,furn);
+// controparete da 10 cm per i sanitari sospesi (h 1,20 con mensola)
+box(4.986,5.086,5.523,6.824,0,1.2,mat.wall,scene);rbox(4.986,5.106,5.523,6.824,1.2,1.225,F.quartz,0.004,scene);
+function san(cy,bidet){ // sanitari sospesi a forma ovale, sulla controparete
+  const W=5.086;
   const ell=(cx,h0,h1,rx,rz,top,m)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(1,top,1,48),m);o.scale.set(rx,h1-h0,rz);o.position.set(X(cx),(h0+h1)/2,Z(cy));o.castShadow=o.receiveShadow=true;furn.add(o);return o;};
-  rbox(4.986,5.16,cy-.16,cy+.16,0.14,0.40,F.ceramic,0.05);                    // attacco a muro
-  ell(5.3,0.14,0.40,0.245,0.18,0.72,F.ceramic);                              // vaso
-  ell(5.3,0.40,0.41,0.25,0.185,1,F.ceramic);                                 // bordo
+  rbox(W,W+0.174,cy-.16,cy+.16,0.14,0.40,F.ceramic,0.05);                    // attacco a muro
+  ell(W+0.314,0.14,0.40,0.245,0.18,0.72,F.ceramic);                          // vaso
+  ell(W+0.314,0.40,0.41,0.25,0.185,1,F.ceramic);                             // bordo
   if(!bidet){
-    ell(5.31,0.41,0.432,0.25,0.186,1,M(0xf4f4f2,{roughness:.2}));            // sedile
-    ell(5.31,0.432,0.45,0.245,0.182,0.96,M(0xfbfbfa,{roughness:.15}));        // coperchio
-    box(5.06,5.1,cy-.05,cy+.05,0.41,0.44,F.inox,furn);                       // cerniere
-    rbox(4.986,4.998,cy-.125,cy+.125,0.98,1.15,F.ceramic,0.008);             // placca di scarico
-    rbox(4.995,5.0,cy-.1,cy-.005,1.0,1.13,F.inox,0.004);rbox(4.995,5.0,cy+.005,cy+.1,1.0,1.13,F.inox,0.004);
+    ell(W+0.324,0.41,0.432,0.25,0.186,1,M(0xf4f4f2,{roughness:.2}));          // sedile
+    ell(W+0.324,0.432,0.45,0.245,0.182,0.96,M(0xfbfbfa,{roughness:.15}));     // coperchio
+    box(W+0.074,W+0.114,cy-.05,cy+.05,0.41,0.44,F.inox,furn);                // cerniere
+    rbox(W,W+0.012,cy-.125,cy+.125,0.95,1.12,F.ceramic,0.008);               // placca di scarico
+    rbox(W+0.009,W+0.014,cy-.1,cy-.005,0.97,1.10,F.inox,0.004);rbox(W+0.009,W+0.014,cy+.005,cy+.1,0.97,1.10,F.inox,0.004);
   }else{
-    ell(5.32,0.405,0.411,0.19,0.13,1,M(0xd9dfe2,{roughness:.2}));            // catino
-    cyl(5.07,cy,0.022,0.41,0.43,F.inox,furn,16);cyl(5.07,cy,0.014,0.43,0.5,F.inox,furn,12);
-    box(5.07,5.15,cy-.008,cy+.008,0.485,0.5,F.inox,furn);                   // miscelatore
-    cyl(5.0,cy,0.018,0.0,0,F.inox,furn,8);
+    ell(W+0.334,0.405,0.411,0.19,0.13,1,M(0xd9dfe2,{roughness:.2}));         // catino
+    cyl(W+0.084,cy,0.022,0.41,0.43,F.inox,furn,16);cyl(W+0.084,cy,0.014,0.43,0.5,F.inox,furn,12);
+    box(W+0.084,W+0.164,cy-.008,cy+.008,0.485,0.5,F.inox,furn);              // miscelatore
   }}
-san(6.536,false);san(5.996,true);
+san(5.949,false);san(6.488,true);
 rbox(6.359,6.886,6.217,7.117,0.45,0.82,vanity,0.01);                            // mobile lavabo 50x90
 box(6.353,6.359,6.25,7.08,0.63,0.632,mat.gap,furn);
 rbox(6.359,6.886,6.217,7.117,0.82,0.85,M(0x3c3f42,{roughness:.25}),0.01);
@@ -759,7 +761,7 @@ rbox(6.26,6.86,5.545,6.145,0.02,0.85,F.ceramic,0.02);                           
 const d1=cyl(6.255,5.845,0.2,0,0.02,M(0x3c4248,{roughness:.15}),furn,32);d1.rotation.z=Math.PI/2;d1.position.y=0.48;
 rbox(6.3,6.86,5.6,6.1,0.72,0.8,mat.gap,0.004);
 rbox(6.87,6.886,7.35,7.95,1.15,1.17,F.inox,0.004);rbox(6.85,6.875,7.4,7.9,0.7,1.17,F.terra,0.005);   // asciugamano
-rbox(5.705,6.205,6.317,7.017,0.001,0.012,M(0x8aa1a8,{roughness:1}),0.01).castShadow=false;
+rbox(5.75,6.25,6.317,7.017,0.001,0.012,M(0x8aa1a8,{roughness:1}),0.01).castShadow=false;
 
 // --- camera (disposizione dal riferimento)
 rbox(7.07,9.065,6.184,7.78,0.12,0.32,F.walnut,0.02);                            // giroletto
@@ -807,38 +809,45 @@ function label(text,x,y,h,scale){const c=document.createElement('canvas');c.widt
   s.position.set(X(x),h,Z(y));const k=scale||1;s.scale.set(3.0*k,0.6*k,1);s.renderOrder=10;return s;}
 const labels=new THREE.Group();scene.add(labels);
 labels.add(label('Soggiorno 27,03 m²',7.6,12.4,3.15),label('Ang. cottura 4,35 m²',4.2,12.9,3.15,0.75),
-  label('Camera 14,49 m²',8.7,7.65,3.15),label('Bagno 5,32 m²',5.95,6.9,3.15,0.75),label('Ingresso 2,57 m²',5.95,9.1,3.15,0.75),
+  label('Camera 14,49 m²',8.7,7.65,3.15),label('Bagno 5,13 m²',5.95,6.9,3.15,0.75),label('Ingresso 2,76 m²',5.95,9.1,3.15,0.75),
   label('Armadio a muro 2,17 m²',10.2,11.6,3.15,0.75));
 const ctxLabels=new THREE.Group();ctx.add(ctxLabels);
 ctxLabels.add(label('Altra U.I.',0,10,0.6),label('Vano comune sub 12',3.55,6.6,-0.2,0.85));
 
 // ---- misure (da Disegno1.dxf), accendi/spegni con la casella "Misure"
 const dims=new THREE.Group();dims.visible=false;scene.add(dims);
-const DH=0.06,dimMat=new THREE.LineBasicMaterial({color:0xb4572e,depthTest:false,transparent:true});
-function tag(text,x,y,h,k,dark){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');
-  g.font='600 46px "IBM Plex Mono",ui-monospace,monospace';const w=Math.min(250,g.measureText(text).width+28);
-  g.fillStyle=dark?'rgba(29,35,41,.88)':'rgba(255,255,255,.95)';g.strokeStyle='#b4572e';g.lineWidth=4;const x0=(256-w)/2;
-  g.beginPath();g.roundRect?g.roundRect(x0,14,w,68,12):g.rect(x0,14,w,68);g.fill();if(!dark)g.stroke();
-  g.fillStyle=dark?'#fff':'#7a3416';g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,50);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));
-  s.position.set(X(x),h,Z(y));s.scale.set(0.9*(k||1),0.34*(k||1),1);s.renderOrder=12;dims.add(s);return s;}
-const dimFill=new THREE.MeshBasicMaterial({color:0xb4572e,depthTest:false,transparent:true});
-function seg(x1,y1,x2,y2,w){const L=Math.hypot(x2-x1,y2-y1),o=new THREE.Mesh(new THREE.BoxGeometry(L,0.004,w),dimFill);
+const DH=0.06,INK=0x2b3034;
+// targhetta: testo scuro su fondo bianco (quote), oppure chiaro su scuro (altezze); stile tavola tecnica
+function tag(text,x,y,h,k,dark){const c=document.createElement('canvas');c.width=320;c.height=96;const g=c.getContext('2d');
+  g.font='600 44px "IBM Plex Sans",system-ui,sans-serif';const w=Math.min(312,g.measureText(text).width+26);const x0=(320-w)/2;
+  g.fillStyle=dark?'rgba(43,48,52,.9)':'rgba(255,255,255,.96)';g.beginPath();g.roundRect?g.roundRect(x0,18,w,60,8):g.rect(x0,18,w,60);g.fill();
+  if(!dark){g.strokeStyle='rgba(43,48,52,.55)';g.lineWidth=2;g.stroke();}
+  g.fillStyle=dark?'#fff':'#1d2226';g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,49);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));
+  s.position.set(X(x),h,Z(y));const kk=k||1;s.scale.set(1.0*kk,0.3*kk,1);s.renderOrder=12;dims.add(s);return s;}
+const dimFill=new THREE.MeshBasicMaterial({color:INK,depthTest:false,transparent:true,opacity:.9});
+function seg(x1,y1,x2,y2,w){const L=Math.hypot(x2-x1,y2-y1);if(L<1e-4)return;const o=new THREE.Mesh(new THREE.BoxGeometry(L,0.003,w||0.018),dimFill);
   o.position.set(X((x1+x2)/2),DH,Z((y1+y2)/2));o.rotation.y=Math.atan2(y2-y1,x2-x1);o.renderOrder=11;dims.add(o);}
-function dim(x1,y1,x2,y2,txt){const hz=Math.abs(y2-y1)<1e-6,t=0.12;seg(x1,y1,x2,y2,0.035);
-  if(hz){seg(x1,y1-t,x1,y1+t,0.022);seg(x2,y2-t,x2,y2+t,0.022);}else{seg(x1-t,y1,x1+t,y1,0.022);seg(x2-t,y2,x2+t,y2,0.022);}
-  tag(txt||(Math.hypot(x2-x1,y2-y1)).toFixed(2).replace('.',','),(x1+x2)/2,(y1+y2)/2,DH+0.05,1.5);}
-// stanze: larghezza e profondità interne
-dim(3.696,14.05,9.972,14.05);dim(9.972,13.6,10.472,13.6);dim(9.55,10.077,9.55,14.424);
-dim(3.696,10.6,4.696,10.6);
-dim(6.986,6.0,10.392,6.0);dim(8.4,5.523,8.4,9.777);
-dim(4.986,7.0,6.886,7.0);dim(6.55,5.523,6.55,8.324);
-dim(4.986,9.45,6.886,9.45);dim(5.15,8.424,5.15,9.777);
+// quota: linea sottile, trattini obliqui a 45° agli estremi, linee di richiamo verso il muro (ext = distanza dal muro, con segno)
+function dim(x1,y1,x2,y2,txt,ext,k){const hz=Math.abs(y2-y1)<1e-6,t=0.09;seg(x1,y1,x2,y2,0.016);
+  [[x1,y1],[x2,y2]].forEach(([x,y])=>{seg(x-t,y-t,x+t,y+t,0.03);
+    if(ext){if(hz)seg(x,y-ext*1.08,x,y+Math.sign(ext)*0.06,0.01);else seg(x-ext*1.08,y,x+Math.sign(ext)*0.06,y,0.01);}});
+  const L=Math.hypot(x2-x1,y2-y1);tag(txt||L.toFixed(2).replace('.',','),(x1+x2)/2,(y1+y2)/2,DH+0.05,k||1.25);}
+// stanze: larghezza e profondità interne (quote a 30 cm dal muro)
+dim(3.696,14.12,9.972,14.12,null,-0.3);dim(9.972,13.0,10.472,13.0,null,0,0.95);dim(9.67,10.077,9.67,14.424,null,-0.3);
+dim(3.696,10.5,4.696,10.5,null,0,0.95);
+dim(6.986,5.85,10.392,5.85,null,0.33);dim(10.06,5.523,10.06,9.777,null,-0.33);
+dim(4.986,7.05,6.886,7.05);dim(6.6,5.523,6.6,8.224,null,-0.29);
+dim(4.986,9.5,6.886,9.5,null,-0.28);dim(5.3,8.324,5.3,9.777);
+// bagno: assi di wc e bidet dalla parete della finestra, larghezza utile davanti alla controparete
+dim(5.72,5.523,5.72,5.949,null,0,0.9);dim(5.72,5.949,5.72,6.488,null,0,0.9);dim(5.086,6.95,5.786,6.95,null,0,0.9);
+// esterno: lunghezze complessive con linee di richiamo
+dim(3.546,15.25,10.776,15.25,null,0.53,1.45);dim(11.3,5.219,11.3,14.724,null,0.52,1.45);
 // altezze interne
-tag('h 2,80',7.6,11.5,DH+0.05,1.4,true);tag('h 2,77',8.7,8.9,DH+0.05,1.4,true);tag('h 2,80',5.6,5.9,DH+0.05,1.4,true);tag('h 2,72',6.35,8.75,DH+0.05,1.2,true);
-// aperture: larghezza x altezza in cm
-[[5.588,14.574,'F 110×155'],[8.998,14.574,'F 110×155'],[5.586,5.371,'F 110×155'],[8.512,5.371,'F 110×155'],
- [6.261,8.374,'P 75×210'],[7.45,8.924,'P 80×210'],[4.35,9.257,'P 90×210'],[5.6,9.927,'S 75×210']].forEach(([x,y,t])=>tag(t,x,y,2.95,1.4));
+tag('h 2,80',7.2,12.0,DH+0.05,1.15,true);tag('h 2,77',8.2,8.3,DH+0.05,1.15,true);tag('h 2,80',5.95,7.5,DH+0.05,1.0,true);tag('h 2,72',6.25,8.9,DH+0.05,1.0,true);
+// aperture: larghezza × altezza in cm, a terra sul lato interno
+[[5.588,14.95,'F 110×155'],[8.998,14.95,'F 110×155'],[5.586,4.95,'F 110×155'],[8.512,4.95,'F 110×155'],
+ [6.261,8.05,'P 75×210'],[7.4,8.924,'P 80×210'],[4.35,9.257,'P 90×210'],[5.6,10.4,'S 75×210']].forEach(([x,y,t])=>tag(t,x,y,DH+0.05,0.95));
 // ---- controlli orbitali
 const target=new THREE.Vector3(4.2,0.6,4.75);
 const st={theta:-0.75,phi:0.95,r:15};const goal={theta:st.theta,phi:st.phi,r:st.r,t:target.clone()};
