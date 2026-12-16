@@ -738,10 +738,9 @@ box(5.775,5.795,7.219,8.224,0.05,0.07,F.blk,furn);box(5.795,5.805,7.8,7.82,0.9,1
 rbox(4.996,5.012,7.69,7.84,1.0,1.18,F.inox,0.004);cyl(5.008,7.764,0.008,1.1,2.05,F.inox,furn,6);  // miscelatore e asta
 const sh=cyl(5.25,7.764,0.12,2.03,2.05,F.inox,furn,24);
 box(4.996,5.25,7.757,7.771,2.04,2.05,F.inox,furn);
-// controparete da 10 cm: dietro al wc alta 1,50, dietro al bidet scende a 0,50 (mensole in pietra)
-box(4.986,5.086,5.523,6.22,0,1.5,mat.wall,scene);rbox(4.986,5.106,5.523,6.22,1.5,1.525,F.quartz,0.004,scene);
-box(4.986,5.086,6.22,6.824,0,0.5,mat.wall,scene);rbox(4.986,5.106,6.22,6.824,0.5,0.525,F.quartz,0.004,scene);
-box(5.096,5.11,6.215,6.235,0.5,1.5,F.quartz,scene);
+// controparete da 10 cm: dietro al wc alta 1,50, dietro al bidet scende a 0,50, tutta rivestita come le pareti
+box(4.986,5.086,5.523,6.22,0,1.5,mat.wall,scene);
+box(4.986,5.086,6.22,6.824,0,0.5,mat.wall,scene);
 // rivestimento bagno h 2,00 in gres effetto pietra chiaro (60x120 verticale), in tinta con il pavimento; anche doccia e controparete
 (function(){
   const base=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#b9b2a7';g.fillRect(0,0,w,h);
@@ -751,12 +750,13 @@ box(5.096,5.11,6.215,6.235,0.5,1.5,F.quartz,scene);
   const TG=new THREE.Group();scene.add(TG);
   // pannelli: [x1,x2,y1,y2,h0,h1] spessore 1 cm sul lato interno del bagno
   const P=[
-    [4.986,4.996,6.824,8.224,0,2.0],[4.986,4.996,5.523,6.824,1.5,2.0],[4.986,4.996,6.22,6.824,0.525,1.5],   // parete ovest (doccia compresa)
+    [4.986,4.996,6.824,8.224,0,2.0],[4.986,4.996,5.523,6.824,1.5,2.0],[4.986,4.996,6.22,6.824,0.51,1.5],   // parete ovest (doccia compresa)
     [6.876,6.886,5.523,8.224,0,2.0],                                                                     // parete verso la camera
     [4.986,6.886,5.523,5.533,0,0.9],[4.986,5.036,5.523,5.533,0.9,2.0],[6.136,6.886,5.523,5.533,0.9,2.0], // parete finestra
     [4.986,5.886,8.214,8.224,0,2.0],[6.636,6.886,8.214,8.224,0,2.0],                                     // parete porta (doccia compresa)
     [5.086,5.096,5.523,6.22,0,1.5],[5.086,5.096,6.22,6.824,0,0.5],                                       // controparete: fronte
-    [4.986,5.096,6.22,6.23,0.525,1.5],[4.986,5.096,6.824,6.834,0,0.5]                                    // controparete: fianchi
+    [4.986,5.096,6.22,6.23,0.51,1.5],[4.986,5.096,6.824,6.834,0,0.51],
+    [4.986,5.096,5.523,6.23,1.5,1.51],[4.986,5.096,6.22,6.834,0.5,0.51]                                  // controparete: piani sopra                                    // controparete: fianchi
   ];
   window.buildTiles=function(cut){TG.children.slice().forEach(o=>{o.geometry.dispose();TG.remove(o);});
     P.forEach(([x1,x2,y1,y2,h0,h1])=>{const top=Math.min(h1,cut);if(top<=h0+0.01)return;const L=Math.max(x2-x1,y2-y1);
