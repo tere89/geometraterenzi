@@ -590,7 +590,7 @@ g('preventivo').addEventListener('submit',function(e){e.preventDefault()})})();
 (function(){var cap=document.getElementById('map-cap');if(!cap)return;var def=cap.textContent;
 document.querySelectorAll('.mpin').forEach(function(p){function show(){document.querySelectorAll('.mpin.on').forEach(function(x){x.classList.remove('on')});p.classList.add('on');var n=+p.getAttribute('data-n');cap.textContent=p.getAttribute("data-name")+': '+n+(n===1?' cantiere':' cantieri')}
 p.addEventListener('click',show);p.addEventListener('focus',show);p.addEventListener('mouseenter',show)});})();
-(function(){var h=document.querySelector('header');function m(){if(!h)return;var hh=h.offsetHeight;document.documentElement.style.setProperty('--hdr',hh+'px');document.querySelectorAll('section[id]').forEach(function(sec){var pt=parseFloat(getComputedStyle(sec).paddingTop)||0;sec.style.scrollMarginTop=(hh+24-pt)+'px'})}m();addEventListener('resize',m);addEventListener('load',m)})();
+(function(){var h=document.querySelector('header');function m(){if(!h)return;var hh=h.offsetHeight;[].forEach.call(h.querySelectorAll('#mmenu,#smenu'),function(x){if(!x.hidden)hh-=x.offsetHeight});document.documentElement.style.setProperty('--hdr',hh+'px');document.querySelectorAll('section[id]').forEach(function(sec){var pt=parseFloat(getComputedStyle(sec).paddingTop)||0;sec.style.scrollMarginTop=(hh+24-pt)+'px'})}m();addEventListener('resize',m);addEventListener('load',m)})();
 (function(){var h=document.querySelector('h2.fitw');if(!h)return;var box=h.closest('.wrap');
 function fit(){h.style.fontSize='';if(innerWidth<=860){h.style.whiteSpace='normal';return}h.style.whiteSpace='nowrap';
 var cs=getComputedStyle(box),avail=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
