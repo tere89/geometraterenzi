@@ -85,7 +85,7 @@ input[type=checkbox]{accent-color:var(--accent)}
   <div class="card">
     <div class="eyebrow">Proposta di progetto</div>
     <h1>PIANO RIALZATO</h1>
-    <p class="note">Soggiorno 27,03 m² con angolo cottura 4,35 m², ingresso 2,76 m², bagno 5,13 m², camera 14,49 m², armadio a muro 2,17 m². Arredi indicativi.</p>
+    <p class="note">Soggiorno 25,95 m² con angolo cottura 4,35 m², ingresso 2,76 m², bagno 5,13 m², camera 14,49 m², armadio a muro profondo 65 cm con vano tecnico per pompa di calore e accumulo. Arredi indicativi.</p>
   </div>
   <div class="bar">
     <div class="group">
@@ -456,7 +456,7 @@ const mat={
   sofa:M(0x7f8f8a),cushion:M(0x93a39e),bed:M(0xc9d8e8),pillow:M(0xf2f4f6),throw:M(0x6f8aa6),
   ctx:M(0xd3d0ca),ctxDark:M(0xbab6ae),stair:M(0xd8d3ca),
   wardrobe:M(0xc9ab84,{roughness:.5}),gap:M(0x8c8780),counter:M(0x5f5d59,{roughness:.35}),front:M(0x9fb0a8,{roughness:.45}),
-  plant:M(0x5e8a5a),pot:M(0xb9764f),lamp:M(0xf6efe0,{emissive:0x6b5a3a,emissiveIntensity:.4})
+  plant:M(0x5e8a5a),ctIn:M(0xf1eee8,{roughness:.8}),pot:M(0xb9764f),lamp:M(0xf6efe0,{emissive:0x6b5a3a,emissiveIntensity:.4})
 };
 
 // ---- helper (coordinate DXF in metri)
@@ -544,14 +544,21 @@ function buildArch(cut){
     box(4.95,5.75,10.112,10.142,0.01,dh,DM.leaf,wallGroup);
     if(cut>1.05){box(5.69,5.72,10.108,10.112,0.85,1.15,DM.pull,wallGroup);box(5.69,5.72,10.142,10.146,0.85,1.15,DM.pull,wallGroup);}
   }
-  // armadio a muro 50 cm, a tutta altezza con veletta in cartongesso
-  const aTop=Math.min(2.60,cut);
-  if(cut>0){box(9.972,10.472,10.077,14.424,0,aTop,mat.wardrobe,wallGroup);
-    if(cut>2.60)piece(false,{x1:9.972,x2:10.472},10.077,14.424,2.60,H,cut,mat.wall);
+  // armadio a muro: 10 cm di ante e telaio + 65 cm interni, a tutta altezza con veletta in cartongesso
+  // in fondo (lato finestra) il vano tecnico CT con la pompa di calore e l'accumulo, anta tolta per mostrarli
+  const aTop=Math.min(2.60,cut),wF=9.722,ctY=13.70;
+  if(cut>0){box(wF,10.472,10.077,ctY,0,aTop,mat.wardrobe,wallGroup);
+    if(cut>2.60)piece(false,{x1:wF,x2:10.472},10.077,14.424,2.60,H,cut,mat.wall);
     const n=6,L=(14.424-10.077)/n;
-    for(let i=1;i<n;i++){const y=10.077+i*L;box(9.966,9.972,y-.003,y+.003,0.02,aTop,mat.gap,wallGroup);}
-    for(let i=0;i<n;i++){const y=10.077+i*L+(i%2?0.06:L-0.06);if(aTop>0.9)box(9.95,9.966,y-.008,y+.008,0.9,Math.min(1.5,aTop),mat.steel,wallGroup);}
-    box(9.966,9.972,10.077,14.424,0,0.08,mat.gap,wallGroup);}
+    for(let i=1;i<n;i++){const y=10.077+i*L;box(wF-.006,wF,y-.003,y+.003,0.02,aTop,mat.gap,wallGroup);}
+    for(let i=0;i<n-1;i++){const y=10.077+i*L+(i%2?0.06:L-0.06);if(aTop>0.9)box(wF-.022,wF-.006,y-.008,y+.008,0.9,Math.min(1.5,aTop),mat.steel,wallGroup);}
+    box(wF-.006,wF,10.077,ctY,0,0.08,mat.gap,wallGroup);
+    // vano CT aperto: fianco, zoccolo, cielino e interno chiaro
+    box(wF,10.472,ctY,ctY+0.02,0,aTop,mat.wardrobe,wallGroup);
+    box(wF,10.472,ctY+0.02,14.424,0,0.06,mat.ctIn,wallGroup);
+    if(cut>2.55)box(wF,10.472,ctY+0.02,14.424,2.54,2.60,mat.ctIn,wallGroup);
+    box(10.452,10.472,ctY+0.02,14.424,0.06,aTop,mat.ctIn,wallGroup);
+    box(wF,wF+0.03,14.404,14.424,0,aTop,mat.wardrobe,wallGroup);}
 }
 buildArch(H);
 
@@ -683,16 +690,16 @@ const rugT=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#e7e1d6';g.fillRect(0,0,w,h)
   for(let i=0;i<w;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();}g.fillStyle='rgba(95,125,116,.55)';g.fillRect(30,30,w-60,26);g.fillRect(30,h-56,w-60,26);});
 rbox(6.85,8.65,11.3,13.1,0.0,0.014,new THREE.MeshStandardMaterial({map:rugT,roughness:1}),0.005).castShadow=false;
 // divano 3 posti in velluto contro la parete verso la camera, spostato verso l'armadio a muro, rivolto alla TV
-rbox(7.15,9.35,10.18,11.08,0.12,0.42,F.velvet,0.05);
-rbox(7.15,9.35,10.18,10.43,0.38,0.86,F.velvet,0.08);
-rbox(7.15,7.35,10.18,11.08,0.38,0.64,F.velvet,0.08);rbox(9.15,9.35,10.18,11.08,0.38,0.64,F.velvet,0.08);
-[[7.35,7.95],[7.95,8.55],[8.55,9.15]].forEach(([a,b])=>{rbox(a+.005,b-.005,10.43,11.06,0.4,0.55,F.velvetL,0.06);rbox(a+.02,b-.02,10.43,10.58,0.5,0.82,F.velvetL,0.06);});
-[[7.2,10.23],[9.3,10.23],[7.2,11.03],[9.3,11.03]].forEach(([x,y])=>cyl(x,y,0.02,0,0.12,F.brass,furn,10));
-const c1=rbox(7.45,7.87,10.56,10.66,0.55,0.95,F.mustard,0.05);c1.rotation.x=0.25;
-const c2=rbox(8.65,9.05,10.56,10.66,0.55,0.93,F.terra,0.05);c2.rotation.x=0.25;
-rbox(8.85,9.3,10.48,11.08,0.55,0.58,F.linen,0.01);                              // plaid
+rbox(7.00,9.20,10.18,11.08,0.12,0.42,F.velvet,0.05);
+rbox(7.00,9.20,10.18,10.43,0.38,0.86,F.velvet,0.08);
+rbox(7.00,7.20,10.18,11.08,0.38,0.64,F.velvet,0.08);rbox(9.00,9.20,10.18,11.08,0.38,0.64,F.velvet,0.08);
+[[7.20,7.80],[7.80,8.40],[8.40,9.00]].forEach(([a,b])=>{rbox(a+.005,b-.005,10.43,11.06,0.4,0.55,F.velvetL,0.06);rbox(a+.02,b-.02,10.43,10.58,0.5,0.82,F.velvetL,0.06);});
+[[7.05,10.23],[9.15,10.23],[7.05,11.03],[9.15,11.03]].forEach(([x,y])=>cyl(x,y,0.02,0,0.12,F.brass,furn,10));
+const c1=rbox(7.30,7.72,10.56,10.66,0.55,0.95,F.mustard,0.05);c1.rotation.x=0.25;
+const c2=rbox(8.50,8.90,10.56,10.66,0.55,0.93,F.terra,0.05);c2.rotation.x=0.25;
+rbox(8.70,9.15,10.48,11.08,0.55,0.58,F.linen,0.01);                              // plaid
 // quadro sopra il divano
-rbox(7.75,8.75,10.077,10.096,1.25,1.85,M(0xd9cfbf),0.004);rbox(7.81,8.69,10.096,10.101,1.31,1.79,F.velvetL,0.002);
+rbox(7.60,8.60,10.077,10.096,1.25,1.85,M(0xd9cfbf),0.004);rbox(7.66,8.54,10.096,10.101,1.31,1.79,F.velvetL,0.002);
 // tavolino rotondo
 cyl(7.75,12.2,0.4,0.36,0.4,F.oak,furn,40);cyl(7.75,12.2,0.36,0.04,0.36,F.walnut,furn,40,0.3);
 [[0,F.book[0]],[1,F.book[1]]].forEach(([i,m])=>rbox(7.55,7.85,12.05+i*0.01,12.27+i*0.01,0.4+i*0.03,0.43+i*0.03,m,0.003));
@@ -703,9 +710,15 @@ rbox(6.293,8.293,14.024,14.424,0.18,0.58,F.oak,0.01);
 rbox(6.693,7.893,14.37,14.41,0.95,1.62,F.blk,0.01);
 rbox(6.37,6.6,14.12,14.34,0.58,0.84,F.book[2],0.01);cyl(8.1,14.22,0.07,0.58,0.82,F.terra,furn,20,0.05);
 for(let i=0;i<5;i++)rbox(7.95-i*0.05,7.99-i*0.05,14.1,14.33,0.58,0.8+((i*37)%9)/100,F.book[i%4],0.003);
-plant(9.72,13.95,1.1);
-cyl(6.85,10.45,0.012,0.02,1.55,F.brass,furn,8);cyl(6.85,10.45,0.14,0,0.025,F.blk,furn,24);cyl(6.85,10.45,0.2,1.45,1.72,F.linen,furn,28,0.14);
-curtain(4.95,5.25,14.424);curtain(5.93,6.23,14.424);curtain(8.36,8.66,14.424);curtain(9.34,9.64,14.424);
+// unità interna pompa di calore con accumulo ACS 190 L (Baxi Alya FS Slim, 56 x 58 x 195 cm) nel vano CT
+{const x1=9.85,x2=10.43,y1=13.79,y2=14.35,pcW=M(0xf4f4f2,{roughness:.35}),pcG=M(0x55595d,{roughness:.4});
+  rbox(x1,x2,y1,y2,0.06,2.01,pcW,0.025);
+  rbox(x1-0.006,x1+0.01,y1+0.05,y2-0.05,1.62,1.90,pcG,0.01);                  // fascia comandi
+  rbox(x1-0.012,x1,y1+0.2,y2-0.2,1.70,1.80,M(0x1b2a33,{roughness:.1,emissive:0x2b6f8f,emissiveIntensity:.35}),0.006); // display
+  box(x1-0.004,x1,y1+0.03,y2-0.03,1.58,1.585,pcG,furn);
+  [[10.0,0xb87333],[10.08,0xb87333],[10.2,0x8a9096],[10.28,0x8a9096]].forEach(([x,c])=>cyl(x,14.07,0.013,2.01,2.54,M(c,{roughness:.35,metalness:.6}),furn,10));}
+cyl(6.72,10.4,0.012,0.02,1.55,F.brass,furn,8);cyl(6.72,10.4,0.14,0,0.025,F.blk,furn,24);cyl(6.72,10.4,0.2,1.45,1.72,F.linen,furn,28,0.14);
+curtain(4.95,5.25,14.424);curtain(5.93,6.23,14.424);curtain(8.36,8.66,14.424);curtain(9.3,9.58,14.424);
 
 // --- ingresso
 rbox(4.986,5.786,8.324,8.624,0.15,1.0,F.lacqW,0.01);rbox(4.986,5.786,8.324,8.624,1.0,1.03,F.oak,0.006);
@@ -849,9 +862,10 @@ function label(text,x,y,h,scale){const c=document.createElement('canvas');c.widt
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));
   s.position.set(X(x),h,Z(y));const k=scale||1;s.scale.set(3.0*k,0.6*k,1);s.renderOrder=10;return s;}
 const labels=new THREE.Group();scene.add(labels);
-labels.add(label('Soggiorno 27,03 m²',7.6,12.4,3.15),label('Ang. cottura 4,35 m²',4.2,12.9,3.15,0.75),
+labels.add(label('Soggiorno 25,95 m²',7.6,12.4,3.15),label('Ang. cottura 4,35 m²',4.2,12.9,3.15,0.75),
   label('Camera 14,49 m²',8.7,7.65,3.15),label('Bagno 5,13 m²',5.95,6.9,3.15,0.75),label('Ingresso 2,76 m²',5.95,9.1,3.15,0.75),
-  label('Armadio a muro 2,17 m²',10.2,11.6,3.15,0.75));
+  label('Armadio a muro prof. 65 cm',10.1,11.6,3.15,0.75),
+  label('Pompa di calore con accumulo',10.1,14.07,2.45,0.7));
 const ctxLabels=new THREE.Group();ctx.add(ctxLabels);
 ctxLabels.add(label('Altra U.I.',0,10,0.6),label('Vano comune sub 12',3.55,6.6,-0.2,0.85));
 
@@ -875,7 +889,7 @@ function dim(x1,y1,x2,y2,txt,ext,k){const hz=Math.abs(y2-y1)<1e-6,t=0.09;seg(x1,
     if(ext){if(hz)seg(x,y-ext*1.08,x,y+Math.sign(ext)*0.06,0.01);else seg(x-ext*1.08,y,x+Math.sign(ext)*0.06,y,0.01);}});
   const L=Math.hypot(x2-x1,y2-y1);tag(txt||L.toFixed(2).replace('.',','),(x1+x2)/2,(y1+y2)/2,DH+0.05,k||1.25);}
 // stanze: larghezza e profondità interne (quote a 30 cm dal muro)
-dim(3.696,14.12,9.972,14.12,null,-0.3);dim(9.972,13.0,10.472,13.0,null,0,0.95);dim(9.67,10.077,9.67,14.424,null,-0.3);
+dim(3.696,14.12,9.722,14.12,null,-0.3);dim(9.822,12.6,10.472,12.6,'int. 0,65',0,1.15);dim(9.722,13.15,10.472,13.15,'0,75',0,1.0);dim(9.45,10.077,9.45,14.424,null,-0.27);
 dim(3.696,10.5,4.696,10.5,null,0,0.95);
 dim(6.986,5.85,10.392,5.85,null,0.33);dim(10.06,5.523,10.06,9.777,null,-0.33);
 dim(4.986,7.05,6.886,7.05);dim(6.6,5.523,6.6,8.224,null,-0.29);
@@ -916,7 +930,7 @@ const views={
   vliv:{theta:-1.75,phi:0.85,r:7.2,t:[4.6,0.6,2.7],cut:1.6},
   vcuc:{theta:1.3,phi:1.38,r:4.2,t:[1.6,1.0,2.6],cut:2.8},
   vbag:{theta:1.35,phi:1.15,r:2.8,t:[2.85,0.85,8.4],cut:1.0},
-  varm:{theta:-Math.PI/2,phi:1.2,r:4.2,t:[7.6,1.2,2.5],cut:2.8},
+  varm:{theta:-1.2,phi:1.25,r:4.3,t:[7.55,1.1,1.6],cut:2.8},
   vbed:{theta:-0.55,phi:0.85,r:7.5,t:[6.2,0.6,6.8],cut:1.6}
 };
 function setPressed(id){Object.keys(views).forEach(k=>document.getElementById(k).setAttribute('aria-pressed',String(k===id)));}
