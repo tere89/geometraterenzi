@@ -544,13 +544,12 @@ function buildArch(cut){
     box(4.95,5.75,10.112,10.142,0.01,dh,DM.leaf,wallGroup);
     if(cut>1.05){box(5.69,5.72,10.108,10.112,0.85,1.15,DM.pull,wallGroup);box(5.69,5.72,10.142,10.146,0.85,1.15,DM.pull,wallGroup);}
   }
-  // armadio a muro: 10 cm di ante e telaio + 65 cm interni, a tutta altezza con veletta in cartongesso
+  // armadio a muro: 10 cm di ante e telaio + 65 cm interni, alto 2,60 senza veletta sopra
   // in fondo (lato finestra) il vano tecnico CT con la pompa di calore e l'accumulo, chiuso dalla sua anta:
   // abbassando i muri si abbassano anche ante e armadio e si vede l'unità interna
   const aTop=Math.min(2.60,cut),wF=9.722,ctY=10.077+5*(14.424-10.077)/6;
   if(cut>0){box(wF,10.472,10.077,ctY,0,aTop,mat.wardrobe,wallGroup);
     const n=6,L=(14.424-10.077)/n;
-    if(cut>2.60)piece(false,{x1:wF,x2:10.472},10.077,ctY,2.60,H,cut,mat.wall);   // veletta solo sopra l'armadio, vano CT aperto in alto
     for(let i=1;i<n;i++){const y=10.077+i*L;box(wF-.006,wF,y-.003,y+.003,0.02,aTop,mat.gap,wallGroup);}
     for(let i=0;i<n;i++){const y=10.077+i*L+(i%2?0.06:L-0.06);if(aTop>0.9)box(wF-.022,wF-.006,y-.008,y+.008,0.9,Math.min(1.5,aTop),mat.steel,wallGroup);}
     box(wF-.006,wF,10.077,14.424,0,0.08,mat.gap,wallGroup);
