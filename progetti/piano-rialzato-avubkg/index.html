@@ -549,8 +549,8 @@ function buildArch(cut){
   // abbassando i muri si abbassano anche ante e armadio e si vede l'unità interna
   const aTop=Math.min(2.60,cut),wF=9.722,ctY=10.077+5*(14.424-10.077)/6;
   if(cut>0){box(wF,10.472,10.077,ctY,0,aTop,mat.wardrobe,wallGroup);
-    if(cut>2.60)piece(false,{x1:wF,x2:10.472},10.077,14.424,2.60,H,cut,mat.wall);
     const n=6,L=(14.424-10.077)/n;
+    if(cut>2.60)piece(false,{x1:wF,x2:10.472},10.077,ctY,2.60,H,cut,mat.wall);   // veletta solo sopra l'armadio, vano CT aperto in alto
     for(let i=1;i<n;i++){const y=10.077+i*L;box(wF-.006,wF,y-.003,y+.003,0.02,aTop,mat.gap,wallGroup);}
     for(let i=0;i<n;i++){const y=10.077+i*L+(i%2?0.06:L-0.06);if(aTop>0.9)box(wF-.022,wF-.006,y-.008,y+.008,0.9,Math.min(1.5,aTop),mat.steel,wallGroup);}
     box(wF-.006,wF,10.077,14.424,0,0.08,mat.gap,wallGroup);
@@ -630,8 +630,11 @@ function concreteMat(){ // finitura effetto cemento grigio (laminato/laccato)
 function plant(x,y,s){rbox(x-.16*s,x+.16*s,y-.16*s,y+.16*s,0,0.34*s,F.pot,0.06*s);cyl(x,y,0.02*s,0.34*s,0.6*s,F.oakDark,furn,8);
   [[0,0,.95,.3],[.12,.05,.8,.22],[-.1,.08,.85,.22],[.04,-.12,1.1,.2],[-.06,-.06,1.18,.17]].forEach(([dx,dy,h,r],i)=>sph(x+dx*s,y+dy*s,h*s,r*s,i%2?F.leaf2:F.leaf));}
 function curtain(x1,x2,y){ // tenda a pacchetto di lato alla finestra nord
-  const n=7,w=(x2-x1);for(let i=0;i<n;i++){const xx=x1+w*i/(n-1);cyl(xx,y-0.08,0.045,0.02,2.62,F.curtain,furn,10);}
-  box(x1-0.1,x2+0.1,y-0.1,y-0.07,2.64,2.66,F.inox,furn);}
+  const n=7,w=(x2-x1);for(let i=0;i<n;i++){const xx=x1+w*i/(n-1);curts.push(cyl(xx,y-0.08,0.045,0.02,2.62,F.curtain,furn,10));}
+  curts.push(box(x1-0.1,x2+0.1,y-0.1,y-0.07,2.64,2.66,F.inox,furn));}
+// le tende si abbassano insieme ai muri (cursore "Muri")
+const curts=[];window.cutCurt=c=>curts.forEach(o=>{if(o.geometry.type==='BoxGeometry'){o.visible=c>=2.64;return;}
+  const top=Math.min(2.62,c);o.visible=top>0.05;if(o.visible){o.scale.y=(top-0.02)/2.6;o.position.y=(0.02+top)/2;}});
 
 // --- angolo cottura (parete ovest, tutta la lunghezza)
 const kY1=10.177,kY2=13.824;
@@ -717,7 +720,7 @@ for(let i=0;i<5;i++)rbox(7.95-i*0.05,7.99-i*0.05,14.1,14.33,0.58,0.8+((i*37)%9)/
   rbox(x1-0.006,x1+0.01,y1+0.05,y2-0.05,1.62,1.90,pcG,0.01);                  // fascia comandi
   rbox(x1-0.012,x1,y1+0.2,y2-0.2,1.70,1.80,M(0x1b2a33,{roughness:.1,emissive:0x2b6f8f,emissiveIntensity:.35}),0.006); // display
   box(x1-0.004,x1,y1+0.03,y2-0.03,1.58,1.585,pcG,furn);
-  [[10.0,0xb87333],[10.08,0xb87333],[10.2,0x8a9096],[10.28,0x8a9096]].forEach(([x,c])=>cyl(x,14.112,0.013,2.01,2.54,M(c,{roughness:.35,metalness:.6}),furn,10));}
+  [[10.0,0xb87333],[10.08,0xb87333],[10.2,0x8a9096],[10.28,0x8a9096]].forEach(([x,c])=>cyl(x,14.112,0.013,2.01,2.78,M(c,{roughness:.35,metalness:.6}),furn,10));}
 cyl(6.72,10.4,0.012,0.02,1.55,F.brass,furn,8);cyl(6.72,10.4,0.14,0,0.025,F.blk,furn,24);cyl(6.72,10.4,0.2,1.45,1.72,F.linen,furn,28,0.14);
 curtain(4.95,5.25,14.424);curtain(5.93,6.23,14.424);curtain(8.36,8.66,14.424);curtain(9.3,9.58,14.424);
 
@@ -943,7 +946,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- comandi
 const cutEl=document.getElementById('cut'),cutV=document.getElementById('cutv');
-function onCut(){const v=+cutEl.value;cutV.textContent=v.toFixed(2).replace('.',',')+' m';buildArch(v);if(window.buildTiles)buildTiles(v);if(typeof envTone==='function')envTone();}
+function onCut(){const v=+cutEl.value;cutV.textContent=v.toFixed(2).replace('.',',')+' m';buildArch(v);if(window.buildTiles)buildTiles(v);if(window.cutCurt)cutCurt(v);if(typeof envTone==='function')envTone();}
 cutEl.addEventListener('input',onCut);
 document.getElementById('furn').addEventListener('change',e=>furn.visible=e.target.checked);
 document.getElementById('ctx').addEventListener('change',e=>ctx.visible=e.target.checked);
