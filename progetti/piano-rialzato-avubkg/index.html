@@ -548,7 +548,13 @@ function buildArch(cut){
   // in fondo (lato finestra) il vano tecnico CT con la pompa di calore e l'accumulo, chiuso dalla sua anta:
   // abbassando i muri si abbassano anche ante e armadio e si vede l'unità interna
   const aTop=Math.min(2.60,cut),wF=9.722,ctY=10.077+5*(14.424-10.077)/6;
-  if(cut>0){box(wF,10.472,10.077,ctY,0,aTop,mat.wardrobe,wallGroup);
+  if(cut>0){ // armadio vuoto e aperto sopra: ante sul fronte, fondo chiaro, si vede dentro
+    box(wF,wF+0.02,10.077,ctY,0.02,aTop,mat.wardrobe,wallGroup);
+    box(wF+0.02,10.472,10.077,ctY,0,0.06,mat.ctIn,wallGroup);
+    box(10.452,10.472,10.077,ctY,0.06,aTop,mat.ctIn,wallGroup);
+    if(cut>2.0){box(10.12,10.14,10.1,ctY-0.02,1.96,1.98,mat.steel,wallGroup);                       // bastone appendiabiti
+      [[10.35,0x7f93a8],[10.62,0xe6e1d8],[10.9,0x3e4a56],[11.2,0xb9a58a],[11.5,0x8a9a8c],[11.8,0xd8d3ca],[12.1,0x5d6872]].forEach(([y,c])=>{
+        const g=M(c,{roughness:.95});box(9.9,10.36,y-0.035,y+0.035,1.0,1.9,g,wallGroup);box(9.95,10.31,y-0.04,y+0.04,1.86,1.93,g,wallGroup);});}
     const n=6,L=(14.424-10.077)/n;
     for(let i=1;i<n;i++){const y=10.077+i*L;box(wF-.006,wF,y-.003,y+.003,0.02,aTop,mat.gap,wallGroup);}
     for(let i=0;i<n;i++){const y=10.077+i*L+(i%2?0.06:L-0.06);if(aTop>0.9)box(wF-.022,wF-.006,y-.008,y+.008,0.9,Math.min(1.5,aTop),mat.steel,wallGroup);}
